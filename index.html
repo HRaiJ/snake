@@ -2,472 +2,361 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>贪吃蛇 · 创新版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末刷题系统 · 选择题 · 判断题</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #1a1a2e;
-    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-    color: #eaeaea;
-    user-select: none;
-    touch-action: none;
-  }
-
-  h1 { margin-bottom: 14px; font-size: 28px; letter-spacing: 2px; color: #4ecca3; }
-
-  .info {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 12px;
-    font-size: 16px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .info span {
-    background: #16213e;
-    padding: 7px 14px;
-    border-radius: 8px;
-  }
-
-  .info b { color: #4ecca3; }
-
-  .badge {
-    display: none;
-    animation: pulse 0.8s ease-in-out infinite;
-  }
-  .badge#shieldBadge { color: #4dabf7; }
-  .badge#shieldBadge b { color: #4dabf7; }
-  .badge#x2Badge { color: #51cf66; }
-  .badge#x2Badge b { color: #51cf66; }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.55; }
-  }
-
-  canvas {
-    background: #0f3460;
-    border: 3px solid #4ecca3;
-    border-radius: 8px;
-    box-shadow: 0 0 24px rgba(78, 204, 163, 0.35);
-    max-width: 95vw;
-    height: auto;
-  }
-
-  .wrap { position: relative; }
-
-  .overlay {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.65);
-    color: #fff;
-    border-radius: 8px;
-  }
-
-  .overlay h2 { font-size: 36px; color: #ff6b6b; margin-bottom: 10px; }
-  .overlay p { font-size: 17px; margin-bottom: 18px; }
-
-  button {
-    background: #4ecca3;
-    border: none;
-    color: #1a1a2e;
-    font-size: 18px;
-    font-weight: bold;
-    padding: 12px 32px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.2s;
-  }
-  button:hover { background: #5fe6ba; transform: scale(1.05); }
-
-  .legend {
-    margin-top: 14px;
-    font-size: 13px;
-    color: #8899aa;
-    text-align: center;
-    line-height: 1.7;
-  }
+:root{
+  --bg:#eef2f7; --card:#fff; --primary:#7c3aed; --primary-d:#6d28d9;
+  --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+  --ok:#16a34a; --okbg:#dcfce7; --bad:#dc2626; --badbg:#fee2e2; --sel:#ede9fe;
+  --shadow:0 4px 20px rgba(60,30,90,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;box-shadow:var(--shadow);position:sticky;top:0;z-index:20}
+header .wrap{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-top:12px;padding-bottom:10px}
+.brand{font-size:20px;font-weight:800}.brand .sub{font-size:12px;font-weight:400;opacity:.85;margin-left:8px}
+.subjectbar{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.subjectbar button{border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;padding:7px 16px;border-radius:10px;font-size:14px;cursor:pointer;font-weight:700;transition:.15s}
+.subjectbar button:hover{background:rgba(255,255,255,.24)}
+.subjectbar button.active{background:#fff;color:var(--primary);border-color:#fff}
+.subjectbar .sb-label{font-size:13px;opacity:.85;align-self:center;margin-right:2px}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.15);padding:4px;border-radius:12px;width:fit-content}
+.tabs button{border:0;background:transparent;color:#fff;padding:8px 16px;border-radius:9px;font-size:14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.tabs button:hover{background:rgba(255,255,255,.18)}
+.tabs button.active{background:#fff;color:var(--primary)}
+.badge{display:inline-block;background:#ef4444;color:#fff;font-size:11px;border-radius:10px;padding:0 6px;margin-left:4px;min-width:18px;text-align:center}
+.subbar{background:#fff;border-bottom:1px solid var(--border);padding:10px 16px;position:sticky;top:120px;z-index:19}
+.subbar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.subbar .lbl{font-size:13px;color:var(--muted);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--border);background:#fff;color:var(--text);padding:5px 13px;border-radius:18px;font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.chip .c{font-size:11px;opacity:.8;margin-left:3px}
+.statbar{display:flex;align-items:center;gap:22px;padding-top:14px;padding-bottom:6px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.statbar b{color:var(--text);font-size:16px}.statbar .grow{flex:1}
+.btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:10px 18px;border-radius:10px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.primary:hover{background:var(--primary-d);color:#fff}
+.btn.sm{padding:6px 12px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.welcome{margin-top:24px}
+.welcome h2{font-size:22px;margin:8px 0 4px;text-align:center}
+.welcome .desc{text-align:center;color:var(--muted);font-size:14px;margin-bottom:18px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.mode-card{background:var(--card);border-radius:16px;padding:24px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent;transition:.18s}
+.mode-card:hover{transform:translateY(-4px);border-color:var(--primary)}
+.mode-card .ico{font-size:34px}.mode-card h3{font-size:18px;margin:10px 0 6px}.mode-card p{color:var(--muted);font-size:13px}
+.mode-card .n{display:inline-block;margin-top:12px;background:#f3e8ff;color:var(--primary);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700}
+main{margin-top:16px;margin-bottom:40px}
+.qcard{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:26px}
+.qhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tag{font-size:12px;padding:3px 10px;border-radius:8px;font-weight:700;color:#fff}
+.tag.single{background:#2563eb}.tag.multi{background:#7c3aed}.tag.judge{background:#0891b2}
+.qnum{font-weight:700;color:var(--primary)}
+.qtext{font-size:17px;font-weight:600;line-height:1.8;margin-bottom:18px;white-space:pre-wrap}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:12px;border:1.5px solid var(--border);border-radius:12px;padding:13px 16px;cursor:pointer;transition:.15s;background:#fff}
+.opt:hover{border-color:var(--primary);background:#faf5ff}
+.opt .ok{flex:0 0 28px;height:28px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted);font-size:14px}
+.opt .ot{flex:1;padding-top:2px}
+.opt.selected{background:var(--sel);border-color:var(--primary)}
+.opt.selected .ok{background:var(--primary);color:#fff}
+.opt.correct{background:var(--okbg);border-color:var(--ok)}.opt.correct .ok{background:var(--ok);color:#fff}
+.opt.wrongsel{background:var(--badbg);border-color:var(--bad)}.opt.wrongsel .ok{background:var(--bad);color:#fff}
+.feedback{margin-top:18px;padding:14px 16px;border-radius:12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.feedback b{font-size:15px}
+.feedback.ok-fb{background:var(--okbg);color:#15803d}
+.feedback.no-fb{background:var(--badbg);color:#b91c1c}
+.controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.controls .btn{flex:0 0 auto}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);opacity:0;pointer-events:none;transition:.2s;z-index:30}
+.overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:340px;max-width:90vw;background:#fff;box-shadow:-4px 0 24px rgba(0,0,0,.15);transform:translateX(100%);transition:.25s;z-index:31;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer .dh{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px}
+.drawer .dh button{border:0;background:none;font-size:24px;cursor:pointer;color:var(--muted)}
+.cardgrid{overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.cbtn{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);font-size:13px;cursor:pointer;background:#fff}
+.cbtn.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.cbtn.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.cbtn.cur{outline:2px solid var(--primary);outline-offset:1px}
+.legend{padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.show{display:flex}
+.mbox{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-width:520px;width:100%;max-height:86vh;overflow:auto}
+.mbox .mh{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;padding:20px 24px;font-size:20px;font-weight:800;display:flex;justify-content:space-between}
+.mbox .mh button{border:0;background:none;color:#fff;font-size:24px;cursor:pointer}
+.mbody{padding:22px 24px}
+.score-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.sc{background:#f8fafc;border-radius:12px;padding:14px;text-align:center}
+.sc .v{font-size:26px;font-weight:800;color:var(--primary)}
+.sc .l{font-size:12px;color:var(--muted);margin-top:2px}
+.wrong-list h4{margin:6px 0 10px;font-size:14px}
+.wrong-list .wi{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;background:#f8fafc;margin-bottom:6px;font-size:13px;cursor:pointer}
+.wrong-list .wi:hover{background:#f3e8ff}
+.wrong-list .wi .qn{background:var(--bad);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12px}
+.empty{color:var(--muted);text-align:center;padding:16px;font-size:14px}
+.tip{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+@media(max-width:600px){
+  .brand{font-size:17px}.brand .sub{display:none}
+  .tabs{width:100%;justify-content:center}.tabs button{padding:7px 11px;font-size:13px}
+  .qcard{padding:18px}.qtext{font-size:16px}.statbar{gap:14px}
+  .subbar{top:150px}
+}
 </style>
 </head>
 <body>
-  <h1>🐍 贪吃蛇 · 创新版</h1>
-  <div class="info">
-    <span>得分 <b id="score">0</b></span>
-    <span>最高 <b id="best">0</b></span>
-    <span id="shieldBadge" class="badge">🛡️ 护盾 <b id="shieldTime">0</b>s</span>
-    <span id="x2Badge" class="badge">⚡ 双倍 <b id="x2Time">0</b>s</span>
-  </div>
+<header>
   <div class="wrap">
-    <canvas id="game" width="400" height="400"></canvas>
-    <div class="overlay" id="overlay">
-      <h2 id="overlayTitle">贪吃蛇</h2>
-      <p id="overlayText">滑动屏幕 / WASD / 方向键开始</p>
-      <button id="startBtn">开始游戏</button>
+    <div class="brand">📚 期末刷题系统<span class="sub">顺序 / 乱序 · 错题集 · 计时评分</span></div>
+    <div class="subjectbar">
+      <span class="sb-label">科目：</span>
+      <button data-sub="xg" onclick="setSubject('xg')">习近平新时代中国特色社会主义思想概论</button>
+      <button data-sub="wg" onclick="setSubject('wg')">外国文学</button>
+    </div>
+    <div class="tabs">
+      <button data-mode="order" onclick="startMode('order')">顺序版</button>
+      <button data-mode="random" onclick="startMode('random')">乱序版</button>
+      <button data-mode="wrong" onclick="startMode('wrong')">错题集<span id="wrongCount" class="badge">0</span></button>
     </div>
   </div>
-  <div class="legend">
-    滑动屏幕控制 · 空格暂停<br>
-    🍎 苹果 +10 · ⭐ 金苹果 +30（限时）· 💣 炸弹 −10 并缩短<br>
-    🛡️ 护盾 5s 无敌 · ⚡ 双倍分 8s
+</header>
+<div class="subbar">
+  <div class="wrap">
+    <span class="lbl">题型分类：</span>
+    <div class="chips" id="chips"></div>
   </div>
-
+</div>
+<div class="statbar wrap" id="statbar" style="display:none">
+  <div>进度 <b id="statDone">0/0</b></div>
+  <div>正确 <b id="statOk">0</b></div>
+  <div>用时 <b id="statTime">00:00</b></div>
+  <div class="grow"></div>
+  <button class="btn sm" onclick="showScore()">📊 成绩单</button>
+</div>
+<div id="welcome" class="welcome wrap">
+  <h2>选择练习模式</h2>
+  <p class="desc">当前科目：<b id="subName">习近平新时代中国特色社会主义思想概论</b>　｜　当前题型分类：<b id="curCatName">全部题目</b>　（可在上方切换科目 / 题型）</p>
+  <div class="modes">
+    <div class="mode-card" onclick="startMode('order')">
+      <div class="ico">📋</div><h3>顺序版</h3>
+      <p>按题号顺序依次练习，适合系统复习、逐题过关。</p>
+      <span class="n" id="nOrder">题</span>
+    </div>
+    <div class="mode-card" onclick="startMode('random')">
+      <div class="ico">🔀</div><h3>乱序版</h3>
+      <p>题目与选项随机打乱，每次都不同，检验真实掌握程度。</p>
+      <span class="n" id="nRandom">题</span>
+    </div>
+    <div class="mode-card" onclick="startMode('wrong')">
+      <div class="ico">📕</div><h3>错题集</h3>
+      <p>只练习做错的题目，答对后自动移出，反复攻克薄弱点。</p>
+      <span class="n" id="nWrong">0 题</span>
+    </div>
+  </div>
+  <p class="tip">答题即时反馈 · 自动记录错题 · 数据保存在本机浏览器</p>
+</div>
+<main id="main" class="wrap" style="display:none">
+  <div class="qcard" id="qcard"></div>
+  <div class="controls" id="controls"></div>
+</main>
+<div class="overlay" id="overlay" onclick="toggleCard();closeScore()"></div>
+<div class="drawer" id="drawer">
+  <div class="dh"><span>答题卡</span><button onclick="toggleCard()">×</button></div>
+  <div class="cardgrid" id="cardGrid"></div>
+  <div class="legend">
+    <span><i style="background:#dcfce7;border:1px solid #16a34a"></i>正确</span>
+    <span><i style="background:#fee2e2;border:1px solid #dc2626"></i>错误</span>
+    <span><i style="background:#fff;border:1px solid #e5e7eb"></i>未答</span>
+  </div>
+</div>
+<div class="modal" id="scoreModal">
+  <div class="mbox">
+    <div class="mh"><span>📊 本次成绩</span><button onclick="closeScore()">×</button></div>
+    <div class="mbody" id="scoreBody"></div>
+  </div>
+</div>
 <script>
-(function () {
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const scoreEl = document.getElementById('score');
-  const bestEl = document.getElementById('best');
-  const shieldBadge = document.getElementById('shieldBadge');
-  const shieldTimeEl = document.getElementById('shieldTime');
-  const x2Badge = document.getElementById('x2Badge');
-  const x2TimeEl = document.getElementById('x2Time');
-  const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlayTitle');
-  const overlayText = document.getElementById('overlayText');
-  const startBtn = document.getElementById('startBtn');
+const BANK_XG = [{"id":"X001","q":"（   ）是习近平新时代中国特色社会主义思想的主体内容，集中体现了这一思想体系的主要观点和基本精神，构成了这一思想体系的四梁八柱,发挥着统摄作用。","type":"single","options":[{"k":"A","v":"“十个明确”"},{"k":"B","v":"“十四个坚持”"},{"k":"C","v":"“十三个方面成就”"},{"k":"D","v":"“六个必须坚持”"}],"answer":["A"]},{"id":"X002","q":"（   ）是新时代党和国家事业取得历史性成就、发生历史性变革的决定性因素，是党和人民应对一切不确定性的最大确定性、最大底气、最大保证。","type":"single","options":[{"k":"A","v":"“两个确立”"},{"k":"B","v":"“四个自信”"},{"k":"C","v":"“两个维护”"},{"k":"D","v":"“三个务必”"}],"answer":["A"]},{"id":"X003","q":"坚持（   ）是根本价值立场，体现了历史唯物主义群众史观。","type":"single","options":[{"k":"A","v":"社会主义"},{"k":"B","v":"独立自主"},{"k":"C","v":"人民至上"},{"k":"D","v":"中国特色社会主义"}],"answer":["C"]},{"id":"X004","q":"党的十八大以来，中国特色社会主义进入（   ），这是我国发展新的历史方位。","type":"single","options":[{"k":"A","v":"改革开放"},{"k":"B","v":"新时代"},{"k":"C","v":"社会主义现代化"},{"k":"D","v":"中国式现代化"}],"answer":["B"]},{"id":"X005","q":"党的十八大后，党面临的主要任务是，实现（   ）,开启实现第二个百年奋斗目标新征程，朝着实现中华民族伟大复兴的宏伟目标继续前进。","type":"single","options":[{"k":"A","v":"脱贫攻坚任务的胜利"},{"k":"B","v":"中国特色社会主义进入新时代"},{"k":"C","v":"第一个百年奋斗目标"},{"k":"D","v":"社会主义现代化"}],"answer":["C"]},{"id":"X006","q":"新时代我国社会主要矛盾的变化，是在社会主义初级阶段中发生的变化，（   ）对我国社会主义所处历史阶段的判断。","type":"single","options":[{"k":"A","v":"正在进行"},{"k":"B","v":"未能进行"},{"k":"C","v":"已经改变"},{"k":"D","v":"没有改变"}],"answer":["D"]},{"id":"X007","q":"（   ）是国家的生命线、人民的幸福线。","type":"single","options":[{"k":"A","v":"党的基本路线"},{"k":"B","v":"党的基本方略"},{"k":"C","v":"党的基本理论"},{"k":"D","v":"党的群众路线"}],"answer":["A"]},{"id":"X008","q":"中国共产党为什么能，中国特色社会主义为什么好，归根到底是马克思主义行，是（   ）行。","type":"single","options":[{"k":"A","v":"党的全面领导"},{"k":"B","v":"中国式现代化"},{"k":"C","v":"中国化时代化的马克思主义"},{"k":"D","v":"党的群众路线"}],"answer":["C"]},{"id":"X009","q":"实现（   ），是中国共产党的历史使命。","type":"single","options":[{"k":"A","v":"人类命运共同体"},{"k":"B","v":"消除一切社会矛盾"},{"k":"C","v":"中华民族伟大复兴"},{"k":"D","v":"全面建成小康社会"}],"answer":["C"]},{"id":"X010","q":"（   ），标志着第一个百年奋斗目标胜利实现，国家更富强、人民更幸福、社会更稳定、环境更优美，人民获得感幸福感安全感显著提升，中华民族实现了从大幅落后于时代到大踏步赶上时代的新跨越。","type":"single","options":[{"k":"A","v":"打赢脱贫攻坚战"},{"k":"B","v":"成为世界第二大经济体"},{"k":"C","v":"中国特色社会主义进入新时代"},{"k":"D","v":"如期全面建成小康社会"}],"answer":["D"]},{"id":"X011","q":"（   ）是推进现代化最坚实的根基、最深厚的力量。","type":"single","options":[{"k":"A","v":"文化"},{"k":"B","v":"中国共产党的领导"},{"k":"C","v":"人民"},{"k":"D","v":"中华文明"}],"answer":["C"]},{"id":"X012","q":"（   ）是中国共产党和中国人民最显著的精神标识，是中国人民创造历史伟业的必由之路。","type":"single","options":[{"k":"A","v":"自力更生"},{"k":"B","v":"团结奋斗"},{"k":"C","v":"斗争精神"},{"k":"D","v":"中国精神"}],"answer":["B"]},{"id":"X013","q":"习近平指出：“（   ），是中国共产党领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色。”","type":"single","options":[{"k":"A","v":"中国式现代化"},{"k":"B","v":"发展中国家现代化"},{"k":"C","v":"马克思主义现代化"},{"k":"D","v":"西方式现代化"}],"answer":["A"]},{"id":"X014","q":"（   ）是实现中华民族伟大复兴的根本保证。","type":"single","options":[{"k":"A","v":"各民主党派"},{"k":"B","v":"社会主义法治国家"},{"k":"C","v":"中国共产党领导"},{"k":"D","v":"爱国统一战线"}],"answer":["C"]},{"id":"X015","q":"中国共产党是最高政治领导力量，党的领导是（   ）、系统的、整体的，必须坚持党对一切工作的领导。","type":"single","options":[{"k":"A","v":"全面的"},{"k":"B","v":"直接的"},{"k":"C","v":"局部的"},{"k":"D","v":"阶段性的"}],"answer":["A"]},{"id":"X016","q":"我国社会主义政治制度优越性的一个突出特点是党总揽全局、协调各方的领导核心作用，形象地说是“众星捧月”，这个“月”就是（   ）。","type":"single","options":[{"k":"A","v":"人民"},{"k":"B","v":"工人"},{"k":"C","v":"知识分子"},{"k":"D","v":"中国共产党"}],"answer":["D"]},{"id":"X017","q":"（   ）是历史的创造者，是真正的英雄。","type":"single","options":[{"k":"A","v":"英雄人物"},{"k":"B","v":"杰出领袖"},{"k":"C","v":"人民"},{"k":"D","v":"先进知识分子"}],"answer":["C"]},{"id":"X018","q":"（   ）是贯彻习近平新时代中国特色社会主义思想的一根红线。","type":"single","options":[{"k":"A","v":"人民立场"},{"k":"B","v":"人民主体"},{"k":"C","v":"人民至上"},{"k":"D","v":"人民幸福"}],"answer":["C"]},{"id":"X019","q":"（   )是社会主义的本质要求，是人民群众的共同期盼。","type":"single","options":[{"k":"A","v":"美好生活"},{"k":"B","v":"共同富裕"},{"k":"C","v":"消灭剥削"},{"k":"D","v":"共同致富"}],"answer":["B"]},{"id":"X020","q":"人的全面发展是中国特色社会主义的（   ）。","type":"single","options":[{"k":"A","v":"奋斗目标"},{"k":"B","v":"价值目标"},{"k":"C","v":"理论逻辑起点"},{"k":"D","v":"基本原则"}],"answer":["B"]},{"id":"X021","q":"把人民对美好生活的向往作为奋斗目标，从根本上回答了（   ）的问题，是立党为公、执政为民的生动体现，是共产党人始终坚守的政治灵魂和精神支柱。","type":"single","options":[{"k":"A","v":"“满足谁”"},{"k":"B","v":"“为了谁”"},{"k":"C","v":"“需要谁”"},{"k":"D","v":"“依靠谁”"}],"answer":["B"]},{"id":"X022","q":"（   ）是决定当代中国命运的关键一招。","type":"single","options":[{"k":"A","v":"党的领导"},{"k":"B","v":"全面依法治国"},{"k":"C","v":"科技创新"},{"k":"D","v":"改革开放"}],"answer":["D"]},{"id":"X023","q":"我国坚持对内对外开放相互促进、(   )更好结合，推动贸易和投资自由化便利化。","type":"single","options":[{"k":"A","v":"“引进来”和“走出去”"},{"k":"B","v":"国内和国际双循环"},{"k":"C","v":"“一带一路”"},{"k":"D","v":"新发展理念"}],"answer":["A"]},{"id":"X024","q":"新时代我国经济社会发展的鲜明主题是（   ）","type":"single","options":[{"k":"A","v":"新发展阶段"},{"k":"B","v":"新发展理念"},{"k":"C","v":"高质量发展"},{"k":"D","v":"新发展格局"}],"answer":["C"]},{"id":"X025","q":"构建新发展格局，要坚持（   ）","type":"single","options":[{"k":"A","v":"以国际大循环为主体，国内大循环为辅"},{"k":"B","v":"以国内大循环为主体，国内国际双循环相互促进"},{"k":"C","v":"国内国际双循环各自独立运行"},{"k":"D","v":"完全依靠国内循环，减少对外经济往来"}],"answer":["B"]},{"id":"X026","q":"（   ）是教育的根本任务。","type":"single","options":[{"k":"A","v":"知识灌输"},{"k":"B","v":"技能培训"},{"k":"C","v":"学历提升"},{"k":"D","v":"立德树人"}],"answer":["D"]},{"id":"X027","q":"我国的根本政治制度是（   ）。","type":"single","options":[{"k":"A","v":"人民代表大会制度"},{"k":"B","v":"民族区域自治制度"},{"k":"C","v":"基层群众自治制度"},{"k":"D","v":"中国共产党领导的多党合作和政治协商制度"}],"answer":["A"]},{"id":"X028","q":"“人民民主是社会主义的生命”这一论断深刻表明，没有民主就没有社会主义，就没有社会主义的现代化，就没有（   ）。","type":"single","options":[{"k":"A","v":"现代化强国"},{"k":"B","v":"全面小康社会"},{"k":"C","v":"中华民族伟大复兴"},{"k":"D","v":"共同富裕"}],"answer":["C"]},{"id":"X029","q":"走中国特色社会主义政治发展道路，最根本的是（   ）。","type":"single","options":[{"k":"A","v":"坚持政治体制改革"},{"k":"B","v":"坚持人民当家作主"},{"k":"C","v":"坚持党的领导"},{"k":"D","v":"坚持依法治国"}],"answer":["C"]},{"id":"X030","q":"全面依法治国要抓住（   ）这个“关键少数”。","type":"single","options":[{"k":"A","v":"广大党员"},{"k":"B","v":"领导干部"},{"k":"C","v":"司法工作人员"},{"k":"D","v":"青少年群体"}],"answer":["B"]},{"id":"X031","q":"“法安天下，德润人心”这体现了全面依法治国必须坚持（   ）。","type":"single","options":[{"k":"A","v":"依法治国和以德治国相结合"},{"k":"B","v":"全面从严治党"},{"k":"C","v":"全面深化改革"},{"k":"D","v":"全面建设社会主义现代化国家"}],"answer":["A"]},{"id":"X032","q":"在党的领导、人民当家作主、依法治国三者有机统一中，人民当家作主是社会主义民主政治的（   ）。","type":"single","options":[{"k":"A","v":"根本保证"},{"k":"B","v":"重要保障"},{"k":"C","v":"基本方式"},{"k":"D","v":"本质特征"}],"answer":["D"]},{"id":"X033","q":"全面依法治国的总抓手是(   )。","type":"single","options":[{"k":"A","v":"建设中国特色社会主义法治体系，建设社会主义法治国家"},{"k":"B","v":"建设中国特色社会主义法治体系"},{"k":"C","v":"建设社会主义法治国家"},{"k":"D","v":"坚持中国共产党的领导"}],"answer":["B"]},{"id":"X034","q":"全面依法治国的总目标是(   )。","type":"single","options":[{"k":"A","v":"建设中国特色社会主义法治体系"},{"k":"B","v":"建设中国特色社会主义法治体系，建设社会主义法治国家"},{"k":"C","v":"建设社会主义法治国家"},{"k":"D","v":"有法可依、有法必依、违法必究、执法必严"}],"answer":["B"]},{"id":"X035","q":"建设社会主义文化强国、推动社会主义文化繁荣兴盛，关键在于（   ）。","type":"single","options":[{"k":"A","v":"坚定中国特色社会主义文化自信"},{"k":"B","v":"高质量发展"},{"k":"C","v":"提高综合国力"},{"k":"D","v":"贯彻新发展理念"}],"answer":["A"]},{"id":"X036","q":"（   ）是最大的民生工程。","type":"single","options":[{"k":"A","v":"就业"},{"k":"B","v":"收入分配"},{"k":"C","v":"教育"},{"k":"D","v":"住房"}],"answer":["A"]},{"id":"X037","q":"（   ）是解决民生问题的“总钥匙”。","type":"single","options":[{"k":"A","v":"保障"},{"k":"B","v":"扶贫"},{"k":"C","v":"创新"},{"k":"D","v":"发展"}],"answer":["D"]},{"id":"X038","q":"习近平指出：“我们既要绿水青山，也要金山银山。宁要绿水青山，不要金山银山，而且（   ）。”","type":"single","options":[{"k":"A","v":"优先追求金山银山"},{"k":"B","v":"绿水青山就是金山银山"},{"k":"C","v":"经济发展优先于生态保护"},{"k":"D","v":"停止发展经济保护生态"}],"answer":["B"]},{"id":"X039","q":"下列选项中，被称为“立国之基”的国家安全领域是（   ）。","type":"single","options":[{"k":"A","v":"经济安全"},{"k":"B","v":"国土安全"},{"k":"C","v":"社会安全"},{"k":"D","v":"网络安全"}],"answer":["B"]},{"id":"X040","q":"“一国两制”伟大构想，最早是针对(   )提出来的。","type":"single","options":[{"k":"A","v":"香港问题"},{"k":"B","v":"澳门问题"},{"k":"C","v":"金门问题"},{"k":"D","v":"台湾问题"}],"answer":["D"]},{"id":"X041","q":"“一国两制”的根本宗旨是(   )。","type":"single","options":[{"k":"A","v":"保持香港、澳门长期繁荣稳定"},{"k":"B","v":"解决台湾问题"},{"k":"C","v":"维护国家主权、安全、发展利益，保持香港、澳门长期繁荣稳定"},{"k":"D","v":"实现中华民族伟大复兴"}],"answer":["C"]},{"id":"X042","q":"习近平指出：“人类生活在同一个地球村里，生活在历史和现实交汇的同一个时空里，越来越成为你中有我、我中有你的（   ）。”","type":"single","options":[{"k":"A","v":"区域共同体"},{"k":"B","v":"文明共同体"},{"k":"C","v":"命运共同体"},{"k":"D","v":"安全共同体"}],"answer":["C"]},{"id":"X043","q":"构建新型国际关系，要走出一条对话而不对抗、（   ）的国与国交往新路。","type":"single","options":[{"k":"A","v":"封闭而不开放"},{"k":"B","v":"竞争而不合作"},{"k":"C","v":"结盟而不结伴"},{"k":"D","v":"结伴而不结盟"}],"answer":["D"]},{"id":"X044","q":"我国对外工作的出发点和落脚点、中国外交的神圣使命是（   ）。","type":"single","options":[{"k":"A","v":"扩大对外贸易规模"},{"k":"B","v":"提升国际话语权"},{"k":"C","v":"维护国家主权、安全、发展利益"},{"k":"D","v":"参与全球治理"}],"answer":["C"]},{"id":"X045","q":"（   ）是新时代党的建设的鲜明主题。","type":"single","options":[{"k":"A","v":"勇于自我革命"},{"k":"B","v":"全面从严治党"},{"k":"C","v":"坚持思想建党、理论强党"},{"k":"D","v":"健全党内法规体系"}],"answer":["B"]},{"id":"X046","q":"（  ），正是在中华民族迎来从站起来、富起来到强起来的伟大飞跃，实现中华民族伟大复兴进入不可逆转的历史进程中创立并不断丰富发展的。","type":"single","options":[{"k":"A","v":"毛泽东思想"},{"k":"B","v":"邓小平理论"},{"k":"C","v":"科学发展观"},{"k":"D","v":"习近平新时代中国特色社会主义思想"}],"answer":["D"]},{"id":"X047","q":"治理好我们这个大党和大国，必须坚持党的全面领导特别是党中央集中统一领导，发扬党的（  ）精神，解决好大党独有难题。","type":"single","options":[{"k":"A","v":"自我革命"},{"k":"B","v":"自我发展"},{"k":"C","v":"自我欣赏"},{"k":"D","v":"自我美化"}],"answer":["A"]},{"id":"X048","q":"中国特色社会主义最本质的特征是（  ）。","type":"single","options":[{"k":"A","v":"建设文化强国"},{"k":"B","v":"坚持创新创业"},{"k":"C","v":"中国共产党领导"},{"k":"D","v":"建设科技强国"}],"answer":["C"]},{"id":"X049","q":"（   ），正是在把握世界发展大势、维护人类共同利益、推动中国与世界携手并进的过程中创立并不断丰富发展的。","type":"single","options":[{"k":"A","v":"习近平新时代中国特色社会主义思想"},{"k":"B","v":"毛泽东思想"},{"k":"C","v":"邓小平理论"},{"k":"D","v":"科学发展观"}],"answer":["A"]},{"id":"X050","q":"习近平新时代中国特色社会主义思想是当代中国马克思主义、二十一世纪马克思主义，是中华文化和中国精神的时代精华，实现了马克思主义中国化时代化（   ）。","type":"single","options":[{"k":"A","v":"第一次飞跃"},{"k":"B","v":"第二次飞跃"},{"k":"C","v":"第三次飞跃"},{"k":"D","v":"新的飞跃"}],"answer":["D"]},{"id":"X051","q":"我们坚持和发展中国特色社会主义，推动物质文明、政治文明、精神文明、社","type":"single","options":[{"k":"A","v":"西方式现代化"},{"k":"B","v":"中心式现代化"},{"k":"C","v":"中国特色现代化"},{"k":"D","v":"中国式现代化"}],"answer":["D"]},{"id":"X052","q":"全面建设社会主义现代化国家、全面推进中华民族伟大复兴，关键在（    ）","type":"single","options":[{"k":"A","v":"人民"},{"k":"B","v":"政府"},{"k":"C","v":"党员"},{"k":"D","v":"党"}],"answer":["D"]},{"id":"X053","q":"（   ）是更基础、更广泛、更深厚的自信，是一个国家、一个民族发展中最基本、最深沉、最持久的力量。","type":"single","options":[{"k":"A","v":"道路自信"},{"k":"B","v":"理论自信"},{"k":"C","v":"制度自信"},{"k":"D","v":"文化自信"}],"answer":["D"]},{"id":"X054","q":"（   ）是中国特色社会主义事业的坚强领导核心。","type":"single","options":[{"k":"A","v":"人民"},{"k":"B","v":"工人阶级"},{"k":"C","v":"知识分子"},{"k":"D","v":"中国共产党"}],"answer":["D"]},{"id":"X055","q":"（  ）着眼中国特色社会主义事业长远发展，把习近平新时代中国特色社会主义思想确立为党必须长期坚持的指导思想并庄严地写入党章，实现了党的指导思想的与时俱进。","type":"single","options":[{"k":"A","v":"党的二十届四中全会"},{"k":"B","v":"党的十九大"},{"k":"C","v":"党的十五大"},{"k":"D","v":"党的十一届三中全会"}],"answer":["B"]},{"id":"X056","q":"中国共产党的性质决定了党的宗旨是（   ）","type":"single","options":[{"k":"A","v":"立党为公、执政为民"},{"k":"B","v":"以人为本、执政为民"},{"k":"C","v":"全心全意为人民服务"},{"k":"D","v":"为实现共产主义而奋斗"}],"answer":["C"]},{"id":"X057","q":"中国特色社会主义最本质的特征是（   ）。","type":"single","options":[{"k":"A","v":"党的领导"},{"k":"B","v":"人民当家作主"},{"k":"C","v":"依法治国"},{"k":"D","v":"中国特色社会主义"}],"answer":["A"]},{"id":"X058","q":"党的(    )，对坚持和完善中国特色社会主义制度、推进国家治理体系和治理能力现代化作出总体擘画。","type":"single","options":[{"k":"A","v":"十八届三中全会"},{"k":"B","v":"十八届四中全会"},{"k":"C","v":"十九届三中全会"},{"k":"D","v":"十九届四中全会"}],"answer":["D"]},{"id":"X059","q":"新时代是我国发展新的（  ），标志着中国特色社会主义事业进入了新的发展阶段。","type":"single","options":[{"k":"A","v":"历史方位"},{"k":"B","v":"历史地位"},{"k":"C","v":"历史方向"},{"k":"D","v":"历史道路"}],"answer":["A"]},{"id":"X060","q":"中国梦归根到底是（   ），必须紧紧依靠人民来实现，必须不断为人民造福。","type":"single","options":[{"k":"A","v":"国家的梦"},{"k":"B","v":"人民的梦"},{"k":"C","v":"民族的梦"},{"k":"D","v":"世界的梦"}],"answer":["B"]},{"id":"X061","q":"中国共产党执政后的最大危险是（  ）。","type":"single","options":[{"k":"A","v":"没有坚持多种分配方式并存"},{"k":"B","v":"黑恶势力"},{"k":"C","v":"没有坚持公有制的主体地位"},{"k":"D","v":"脱离群众"}],"answer":["D"]},{"id":"X062","q":"我国社会主义还处在（  ），我们还面临很多没有弄清楚的问题和待解的难题，对许多重大问题的认识和处理都还处在不断深化的过程之中，这一点也不容置疑。","type":"single","options":[{"k":"A","v":"初级阶段"},{"k":"B","v":"发展阶段"},{"k":"C","v":"困难阶段"},{"k":"D","v":"高级阶段"}],"answer":["A"]},{"id":"X063","q":"我国社会主义政治制度优越性的一个突出特点是党总揽全局、协调各方的领导核心作用，形象地说是“众星捧月”，这个“月”就是（   ）。","type":"single","options":[{"k":"A","v":"公民"},{"k":"B","v":"政府"},{"k":"C","v":"知识分子"},{"k":"D","v":"中国共产党"}],"answer":["D"]},{"id":"X064","q":"民主好不好，（   ）最有发言权。","type":"single","options":[{"k":"A","v":"人民"},{"k":"B","v":"实践"},{"k":"C","v":"国家"},{"k":"D","v":"中国共产党"}],"answer":["A"]},{"id":"X065","q":"（  ）是近化以来中国人民的共同梦想，是中国共产党矢志不渝的奋斗目标。","type":"single","options":[{"k":"A","v":"推动中国与世界携手并进"},{"k":"B","v":"跨越中等收入陷阱"},{"k":"C","v":"科技、教育、人才同步发展"},{"k":"D","v":"实现中华民族伟大复兴"}],"answer":["D"]},{"id":"X066","q":"政治领导力是马克思主义政党（   ）的能力。","type":"single","options":[{"k":"A","v":"第一位"},{"k":"B","v":"第二位"},{"k":"C","v":"第三位"},{"k":"D","v":"第四位"}],"answer":["A"]},{"id":"X067","q":"（   ）是社会主义的生命，是全面建设社会主义现代化国家的应有之义。","type":"single","options":[{"k":"A","v":"人民民主"},{"k":"B","v":"中国共产党领导"},{"k":"C","v":"人民民主专政"},{"k":"D","v":"全国人民代表大会制度"}],"answer":["A"]},{"id":"X068","q":"新发展理念包含创新发展、协调发展 、（  ）、开放发展、共享发展。","type":"single","options":[{"k":"A","v":"科技发展"},{"k":"B","v":"红色发展"},{"k":"C","v":"绿色发展"},{"k":"D","v":"智能发展"}],"answer":["C"]},{"id":"X069","q":"习近平总书记指出：“时代是出卷人，我们是答卷人，（   ）是阅卷人。”","type":"single","options":[{"k":"A","v":"人民"},{"k":"B","v":"公民"},{"k":"C","v":"政府"},{"k":"D","v":"国家"}],"answer":["A"]},{"id":"X070","q":"中国始终坚持（    ）的外交政策宗旨。","type":"single","options":[{"k":"A","v":"建设“一带一路”"},{"k":"B","v":"积极参与全球治理"},{"k":"C","v":"维护世界和平、促进共同发展"},{"k":"D","v":"构建人类命运共同体"}],"answer":["C"]},{"id":"X071","q":"继续扩大（   ），构建更高水平开放型经济新体制。","type":"single","options":[{"k":"A","v":"对内开放"},{"k":"B","v":"对外扩张"},{"k":"C","v":"对外开放"},{"k":"D","v":"对外侵略"}],"answer":["C"]},{"id":"X072","q":"新发展理念中，（   ）注重解决发展不平衡问题。","type":"single","options":[{"k":"A","v":"创新发展"},{"k":"B","v":"协调发展"},{"k":"C","v":"开放发展"},{"k":"D","v":"共享发展"}],"answer":["B"]},{"id":"X073","q":"(  )是中华文明的智慧结晶和精华所在，是中华民族的根和魂，是我们在世界文化激荡中站稳脚跟的根基。","type":"single","options":[{"k":"A","v":"中华优秀传统文化"},{"k":"B","v":"社会主义先进文化"},{"k":"C","v":"革命文化号"},{"k":"D","v":"中国特色社会主义文化"}],"answer":["A"]},{"id":"X074","q":"必须坚持科技是（   ）生产力。","type":"single","options":[{"k":"A","v":"第一"},{"k":"B","v":"第二"},{"k":"C","v":"第三"},{"k":"D","v":"第四"}],"answer":["A"]},{"id":"X075","q":"（    ）是解决民生问题的“总钥匙”。","type":"single","options":[{"k":"A","v":"保障"},{"k":"B","v":"扶贫"},{"k":"C","v":"创新"},{"k":"D","v":"发展"}],"answer":["D"]},{"id":"X076","q":"（   ）是维护社会公平正义的最后一道防线。","type":"single","options":[{"k":"A","v":"依宪执政"},{"k":"B","v":"依法行政"},{"k":"C","v":"依德治国"},{"k":"D","v":"公正司法"}],"answer":["D"]},{"id":"X077","q":"维护政权安全，就是要毫不动摇坚持和巩固（  ）和长期执政地位。","type":"single","options":[{"k":"A","v":"人民当家作主"},{"k":"B","v":"社会和谐"},{"k":"C","v":"党的领导"},{"k":"D","v":"国家地位"}],"answer":["C"]},{"id":"X078","q":"（   ）是国家的根本法，是党和人民意志的集中体现，是国家各种制度和法律法规的总依据。","type":"single","options":[{"k":"A","v":"法律总纲"},{"k":"B","v":"民法典"},{"k":"C","v":"宪法"},{"k":"D","v":"水污染防治法"}],"answer":["C"]},{"id":"X079","q":"中国宣布提高国家自主贡献力度，到2030年，单位国内生产总值二氧化碳排放将比2005年下降65%以上，非化石能源占一次能源消费比重将达25%左右，力争在2030年前实现碳达峰，努力争取（  ）年前实现碳中和。","type":"single","options":[{"k":"A","v":"2025"},{"k":"B","v":"2060"},{"k":"C","v":"2035"},{"k":"D","v":"2050"}],"answer":["B"]},{"id":"X080","q":"2023年10月，全国宣传思想文化工作会议首次提出了（   ）。","type":"single","options":[{"k":"A","v":"习近平经济思想"},{"k":"B","v":"习近平文化思想"},{"k":"C","v":"习近平党建"},{"k":"D","v":"习近平外交思想"}],"answer":["B"]},{"id":"X082","q":"落实（  ）根本任务，必须着力解决好培养什么人、怎样培养人、为谁培养人的问题。","type":"single","options":[{"k":"A","v":"立德树人"},{"k":"B","v":"社会实践"},{"k":"C","v":"创新拔尖"},{"k":"D","v":"专业技术"}],"answer":["A"]},{"id":"X083","q":"关注（   ）本身的发展，是社会主义和资本主义的根本区别之一。","type":"single","options":[{"k":"A","v":"生态"},{"k":"B","v":"人"},{"k":"C","v":"文化"},{"k":"D","v":"经济"}],"answer":["B"]},{"id":"X084","q":"能打胜仗是（   ）,反映军队的根本职能和军队建设的根本指向。","type":"single","options":[{"k":"A","v":"核心"},{"k":"B","v":"保证"},{"k":"C","v":"灵魂"},{"k":"D","v":"关键"}],"answer":["A"]},{"id":"X085","q":"（   ）是关系中华民族永续发展的千年大计。","type":"single","options":[{"k":"A","v":"经济建设"},{"k":"B","v":"生态文明建设"},{"k":"C","v":"政治建设"},{"k":"D","v":"文化建设"}],"answer":["B"]},{"id":"X086","q":"能够确保香港、澳门回归后长期繁荣稳定的最佳制度是（   ）。","type":"single","options":[{"k":"A","v":"“一国两制”"},{"k":"B","v":"社会主义制度"},{"k":"C","v":"资本主义制度"},{"k":"D","v":"中西结合制度"}],"answer":["A"]},{"id":"X087","q":"（  ）是党指挥枪原则落地生根的坚实基础。","type":"single","options":[{"k":"A","v":"支部建在排上"},{"k":"B","v":"支部建在连上"},{"k":"C","v":"支部建在营上"},{"k":"D","v":"支部建在团上"}],"answer":["B"]},{"id":"X088","q":"中国始终坚持维护世界和平、（   ）的外交政策宗旨。","type":"single","options":[{"k":"A","v":"促进共同发展"},{"k":"B","v":"组建军事同盟"},{"k":"C","v":"争取世界霸权"},{"k":"D","v":"输出发展模式"}],"answer":["A"]},{"id":"X089","q":"新时代我国经济社会发展的鲜明主题是（  ）。","type":"single","options":[{"k":"A","v":"新发展阶段"},{"k":"B","v":"新发展理念"},{"k":"C","v":"新发展格局"},{"k":"D","v":"高质量发展"}],"answer":["D"]},{"id":"X090","q":"坚持党要管党、全面从严治党，以党的（   ）为统领。","type":"single","options":[{"k":"A","v":"政治建设"},{"k":"B","v":"思想建设"},{"k":"C","v":"组织建设"},{"k":"D","v":"作风建设"}],"answer":["A"]},{"id":"X091","q":"（  ）是新时代中国外交的基本原则。","type":"single","options":[{"k":"A","v":"互相尊重"},{"k":"B","v":"坚持走和平发展道路"},{"k":"C","v":"礼尚往来"},{"k":"D","v":"开放包容"}],"answer":["B"]},{"id":"X092","q":"新中国成立以来，中国共产党人提出跳出历史周期率的两个答案是（  ）。","type":"single","options":[{"k":"A","v":"自力更生；艰苦奋斗"},{"k":"B","v":"让人民来监督政府；自我革命"},{"k":"C","v":"实现四个现代化和实现中华民族伟大复兴"},{"k":"D","v":"以经济建设为中心；改革开放"}],"answer":["B"]},{"id":"X093","q":"（   ），决定了中国必然走适合自己特点的现代化道路。","type":"multi","options":[{"k":"A","v":"独特的文化传统"},{"k":"B","v":"独特的历史命运"},{"k":"C","v":"独特的基本国情"},{"k":"D","v":"独特的发展方式"}],"answer":["A","B","C"]},{"id":"X094","q":"习近平新时代中国特色社会主义思想的主要内容包括（   ）。","type":"multi","options":[{"k":"A","v":"“十个明确”"},{"k":"B","v":"“十四个坚持”"},{"k":"C","v":"“十三个方面成就”"},{"k":"D","v":"“四个伟大”"}],"answer":["A","B","C"]},{"id":"X095","q":"习近平新时代中国特色社会主义思想是马克思主义基本原理（   ）的重大成果，是坚持“两个结合”的光辉典范。","type":"multi","options":[{"k":"A","v":"同红色文化相结合"},{"k":"B","v":"同中国具体实际相结合"},{"k":"C","v":"同中华优秀传统文化相结合"},{"k":"D","v":"同外来优秀文明相结合"}],"answer":["B","C"]},{"id":"X096","q":"习近平新时代中国特色社会主义思想，从理论和实践的结合上科学回答了（   ）等重大时代课题，以崭新的思想内容丰富发展了马克思主义，形成了完整的科学体系。","type":"multi","options":[{"k":"A","v":"新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义"},{"k":"B","v":"建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国"},{"k":"C","v":"建设什么样的长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党"},{"k":"D","v":"什么是社会主义，怎样建设社会主义"}],"answer":["A","B","C"]},{"id":"X097","q":"实现中华民族伟大复兴的中国梦，本质是（   ）。","type":"multi","options":[{"k":"A","v":"国家富强"},{"k":"B","v":"人民解放"},{"k":"C","v":"民族振兴"},{"k":"D","v":"人民幸福"}],"answer":["A","C","D"]},{"id":"X098","q":"中国式现代化是（   ）的唯一正确道路。","type":"multi","options":[{"k":"A","v":"构建人类命运共同体"},{"k":"B","v":"强国建设"},{"k":"C","v":"丰富人民精神世界"},{"k":"D","v":"民族振兴"}],"answer":["B","D"]},{"id":"X099","q":"我们要统揽（   ），勠力同心、接力奋斗，用实干托起中国梦。","type":"multi","options":[{"k":"A","v":"伟大斗争"},{"k":"B","v":"伟大工程"},{"k":"C","v":"伟大事业"},{"k":"D","v":"伟大梦想"}],"answer":["A","B","C","D"]},{"id":"X100","q":"中国式现代化是（   ）和（   ）相协调的现代化。","type":"multi","options":[{"k":"A","v":"物质文明"},{"k":"B","v":"生态保护"},{"k":"C","v":"精神文明"},{"k":"D","v":"对外开放"}],"answer":["A","C"]},{"id":"X101","q":"推进中国式现代化，必须坚持（   ），坚持道不变、志不改，既不走封闭僵化的老路，也不走改旗易帜的邪路，始终坚持和发展中国特色社会主义。","type":"multi","options":[{"k":"A","v":"以经济建设为中心"},{"k":"B","v":"坚持四项基本原则"},{"k":"C","v":"坚持改革开放"},{"k":"D","v":"坚持独立自主、自力更生"}],"answer":["A","B","C","D"]},{"id":"X102","q":"推进中国式现代化是一个系统工程，需要统筹兼顾、系统谋划、整体推进，正确处理好顶层设计与实践探索、战略与策略、守正与创新、（   ）等一系列重大关系。","type":"multi","options":[{"k":"A","v":"效率与公平"},{"k":"B","v":"活力与秩序"},{"k":"C","v":"自立自强与对外开放"},{"k":"D","v":"封闭与开放"}],"answer":["A","B","C"]},{"id":"X103","q":"中国共产党人的初心和使命，就是（   ）。","type":"multi","options":[{"k":"A","v":"实现共产主义"},{"k":"B","v":"为中国人民谋幸福"},{"k":"C","v":"为中华民族谋复兴"},{"k":"D","v":"建设社会主义现代化强国"}],"answer":["B","C"]},{"id":"X104","q":"坚持和加强党的全面领导，使党的（   ）显著增强。","type":"multi","options":[{"k":"A","v":"政治领导力"},{"k":"B","v":"思想引领力"},{"k":"C","v":"群众组织力"},{"k":"D","v":"社会号召力"}],"answer":["A","B","C","D"]},{"id":"X105","q":"以下关于共同富裕的理解，正确的是（   ）。","type":"multi","options":[{"k":"A","v":"共同富裕是社会主义的本质要求，是中国式现代化的重要特征。"},{"k":"B","v":"共同富裕是全体人民共同富裕"},{"k":"C","v":"共同富裕只是人民群众物质生活富裕"},{"k":"D","v":"共同富裕不是整齐划一的平均主义"}],"answer":["A","B","D"]},{"id":"X106","q":"改革开放只有进行时、没有完成时，因为（   ）。","type":"multi","options":[{"k":"A","v":"这是社会基本矛盾运动规律的深刻反映"},{"k":"B","v":"这是总结世界社会主义实践经验得出的重要结论"},{"k":"C","v":"这是推进党和人民事业发展的必然要求"},{"k":"D","v":"全面建设社会主义现代化国家新，根本动力仍然是改革开放。"}],"answer":["A","B","C","D"]},{"id":"X107","q":"全面建设社会主义现代化国家，必须坚持（   ）三大战略一体推进。","type":"multi","options":[{"k":"A","v":"科教兴国战略"},{"k":"B","v":"人才强国战略"},{"k":"C","v":"创新驱动发展战略"},{"k":"D","v":"乡村振兴战略"}],"answer":["A","B","C"]},{"id":"X108","q":"全过程人民民主是全链条的民主。“全链条”是指把（   ）贯通起来。","type":"multi","options":[{"k":"A","v":"民主选举"},{"k":"B","v":"民主协商"},{"k":"C","v":"民主决策"},{"k":"D","v":"民主管理、民主监督"}],"answer":["A","B","C","D"]},{"id":"X109","q":"习近平新时代中国特色社会主义思想正是在不断回答（   ），作出符合中国实际和时代要求的正确回答，得出符合客观规律的科学认识，是最现实、最鲜活的中国化时代化的马克思主义。","type":"multi","options":[{"k":"A","v":"中国之问"},{"k":"B","v":"时代之问"},{"k":"C","v":"世界之问"},{"k":"D","v":"人民之问"}],"answer":["A","B","C","D"]},{"id":"X110","q":"二十大报告指出，十年来，我们经历了对党和人民事业具有重大现实意义和深远历史意义的三件大事：（   ） 。","type":"multi","options":[{"k":"A","v":"迎来中国共产党成立一百周年"},{"k":"B","v":"中国特色社会主义进入新时代"},{"k":"C","v":"完成脱贫攻坚、全面建成小康社会的历史任务，实现第一个百年奋斗目标"},{"k":"D","v":"全面建设社会主义现代化国家"}],"answer":["A","B","C"]},{"id":"X111","q":"新时代新征程上把中国特色社会主义事业推向前进，必须（   ），确保全党团结统一和行动一致，凝聚起万众一心、砥砺前行的磅礴力量。","type":"multi","options":[{"k":"A","v":"深刻领悟“两个确立”的决定性意义"},{"k":"B","v":"增强“四个意识”"},{"k":"C","v":"坚定“四个自信”"},{"k":"D","v":"做到“两个维护”"}],"answer":["A","B","C","D"]},{"id":"X112","q":"“两个确立”反映了全党全军全国各族人民共同心愿，指的是（      ）","type":"multi","options":[{"k":"A","v":"确立中国共产党的领导地位"},{"k":"B","v":"确立习近平同志党中央的核心、全党的核心地位"},{"k":"C","v":"确立马克思主义理论的指导地位"},{"k":"D","v":"确立习近平新时代中国特色社会主义思想的指导地位"}],"answer":["B","D"]},{"id":"X113","q":"当今时代，世界进入新的动荡变革期，（   ）、（   ）两个大局相互交织、深度互动，中国同国际社会的联系空前紧密，中国对世界的依靠、对国际事务的参与在不断加深，世界对中国的依靠、对中国的影响也在不断加深。","type":"multi","options":[{"k":"A","v":"世界百年未有之大变局"},{"k":"B","v":"中华民族伟大复兴战略全局"},{"k":"C","v":"世纪疫情大流行"},{"k":"D","v":"人类命运共同体建设"}],"answer":["A","B"]},{"id":"X114","q":"中国式现代化的中国特色包括（   ）。","type":"multi","options":[{"k":"A","v":"人口规模巨大的现代化"},{"k":"B","v":"人与自然和谐共生的现代化"},{"k":"C","v":"物质文明和精神文明相协调的现代化"},{"k":"D","v":"全体人民共同富裕的现代化"},{"k":"E","v":"走和平发展道路的现代化"}],"answer":["A","B","C","D","E"]},{"id":"X115","q":"党的领导是全面的，体现在（    ）","type":"multi","options":[{"k":"A","v":"领导对象要全面覆盖"},{"k":"B","v":"领导内容要全面"},{"k":"C","v":"领导过程要全面"},{"k":"D","v":"领导方式要全面"}],"answer":["A","B","C","D"]},{"id":"X116","q":"以下选项中属于“四个全面”战略布局的是（   ）。","type":"multi","options":[{"k":"A","v":"全面依法治国"},{"k":"B","v":"全面从严治党"},{"k":"C","v":"全面深化改革"},{"k":"D","v":"全面建设社会主义现代化强国"}],"answer":["A","B","C","D"]},{"id":"X117","q":"保障和改善民生的工作思路是(    ）。","type":"multi","options":[{"k":"A","v":"坚守底线"},{"k":"B","v":"突出重点"},{"k":"C","v":"完善制度"},{"k":"D","v":"引导预期"}],"answer":["A","B","C","D"]},{"id":"X118","q":"坚持和加强党的全面领导，使党的（   ）显著增强。","type":"multi","options":[{"k":"A","v":"政治领导力"},{"k":"B","v":"思想引领力"},{"k":"C","v":"群众组织力"},{"k":"D","v":"社会号召力"}],"answer":["A","B","C","D"]},{"id":"X119","q":"大自然是人类赖以生存发展的基本条件，（）是全面建设社会主义现代化国家的内在要求。","type":"multi","options":[{"k":"A","v":"尊重自然"},{"k":"B","v":"顺应自然"},{"k":"C","v":"保护自然"},{"k":"D","v":"改造自然"}],"answer":["A","B","C"]},{"id":"X120","q":"在“一国两制”之下，作为直辖于中央人民政府的香港、澳门特别行政区，享有高度自治权，包括（   ）。","type":"multi","options":[{"k":"A","v":"行政管理权"},{"k":"B","v":"立法权"},{"k":"C","v":"独立的司法权和终审权"},{"k":"D","v":"外交权"}],"answer":["A","B","C"]},{"id":"X121","q":"当今世界正经历百年未有之大变局，主要表现在（）。","type":"multi","options":[{"k":"A","v":"世界进入新的动荡变革期"},{"k":"B","v":"国际力量对比发生深刻变化"},{"k":"C","v":"经济全球化遭遇逆流"},{"k":"D","v":"国际体系和国际秩序深度调整"}],"answer":["A","B","C","D"]},{"id":"X122","q":"新形势下党执政面临的“四大考验”包括长期执政考验、（  ）","type":"multi","options":[{"k":"A","v":"改革开放考验"},{"k":"B","v":"市场经济考验"},{"k":"C","v":"外部环境考验"},{"k":"D","v":"管党治党考验"}],"answer":["A","B","C"]},{"id":"X123","q":"要坚持（   ）相结合，实现法治和德治相辅相成、相得益彰。","type":"multi","options":[{"k":"A","v":"依法治国"},{"k":"B","v":"协同发展"},{"k":"C","v":"全面发展"},{"k":"D","v":"以德治国"}],"answer":["A","D"]},{"id":"X124","q":"全面依法治国必须统筹处理的重大关系有（　　）。","type":"multi","options":[{"k":"A","v":"政治和法治的关系"},{"k":"B","v":"改革和法治的关系"},{"k":"C","v":"依法治国和以德治国的关系"},{"k":"D","v":"依法治国和依规治党的关系"}],"answer":["A","B","C","D"]},{"id":"X125","q":"自我革命是中国共产党跳出治乱兴衰历史周期率的第二个答案。（  ）","type":"judge","answer":["对"]},{"id":"X126","q":"一个国家实行什么样的主义，关键要看这个主义能否解决这个国家  面临的历史性课题。（  ）","type":"judge","answer":["对"]},{"id":"X127","q":"“两个确立”是新时代党和国家事业取得历史性成就、发生历史性变革的决定性因素，是党和人民应对一切不确定性的最大确定性、最大底气、最大保证。（  ）","type":"judge","answer":["对"]},{"id":"X128","q":"习近平新时代中国特色社会主义思想，是全党全国各族人民为实现  中华民族伟大复兴而奋斗的行动指南，是新时代党和国家事业发展的根本遵循。（  ）","type":"judge","answer":["对"]},{"id":"X129","q":"中国特色社会主义是社会主义而不是其他什么主义。（  ）","type":"judge","answer":["对"]},{"id":"X130","q":"中国式现代化是对西方式现代化理论和实践的重大超越。（  ）","type":"judge","answer":["对"]},{"id":"X131","q":"改革开放前和改革开放后两个历史时期本质上都是我们党领导人民进行社会主义建设的实践探索。（  ）","type":"judge","answer":["对"]},{"id":"X132","q":"党的领导直接关系中国式现代化的根本方向、前途命运、最终成败。（  ）","type":"judge","answer":["对"]},{"id":"X133","q":"党的领导是全面的、系统的、整体的，就是说党组织包揽包办一切，事无巨细什么都去管（  ）","type":"judge","answer":["错"]},{"id":"X134","q":"人民是党的工作的最高裁决者和最终评判者。（  ）","type":"judge","answer":["对"]},{"id":"X135","q":"高质量发展是全面建设社会主义现代化国家的首要任务，是遵循经济规律发展的必然要求。（  ）","type":"judge","answer":["对"]},{"id":"X136","q":"非公有制经济不是社会主义市场经济的重要组成部分。（  ）","type":"judge","answer":["错"]},{"id":"X137","q":"凡属重大改革不必于法有据，需要修改法律的可以不用先修改法律，先破后立。（  ）","type":"judge","answer":["错"]},{"id":"X138","q":"绿水青山可带来金山银山，金山银山也可以买到绿水青山。（  ）","type":"judge","answer":["错"]},{"id":"X139","q":"社会更加安全稳定有序是检验更高水平的平安中国建设成效的重要标志。（  ）","type":"judge","answer":["对"]},{"id":"X140","q":"习近平新时代中国特色社会主义思想是一个逻辑严密、内涵丰富、系统全面、博大精深的有机整体。（  ）","type":"judge","answer":["对"]},{"id":"X141","q":"独特的文化传统、独特的历史命运、独特的基本国情，决定了中国必然走适合自己特点的现代化道路。（  ）","type":"judge","answer":["对"]},{"id":"X142","q":"中国特色社会主义是党和人民历经千辛万苦、付出巨大代价取得的根本成就，是实现中华民族伟大复兴的必由之路。（  ）","type":"judge","answer":["对"]},{"id":"X143","q":"习近平新时代中国特色社会主义思想是马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合的重大成果。（  ）","type":"judge","answer":["对"]},{"id":"X144","q":"改革开放前和改革开放后两个历史时期本质上都是我们党领导人民进行社会主义建设的实践探索。（  ）","type":"judge","answer":["对"]},{"id":"X145","q":"历史和实践充分证明，只有社会主义才能救中国，只有社会主义才能发展中国，只有坚持和发展中国特色社会主义才能实现中华民族伟大复兴。（  ）","type":"judge","answer":["对"]},{"id":"X146","q":"中国特色社会主义事业总体布局是经济建设、政治建设、文化建设、社会建设、生态文明建设五位一体。（  ）","type":"judge","answer":["对"]},{"id":"X147","q":"如期全面建成小康社会，兑现了党向人民、向历史作出的庄严承诺，践行了党为中国人民谋幸福、为中华民族谋复兴的初心使命。（  ）","type":"judge","answer":["对"]},{"id":"X148","q":"新时代坚持和发展中国特色社会主义，必须坚定道路自信、理论自信、经济自信、文化自信。（  ）","type":"judge","answer":["错"]},{"id":"X149","q":"中国最大的国情就是中国共产党的领导。（  ）","type":"judge","answer":["对"]},{"id":"X150","q":"只有坚持中国共产党的领导，人民当家作主才能得到可靠保障。（  ）","type":"judge","answer":["对"]},{"id":"X151","q":"“一国两制”是香港、澳门回归后保持长期繁荣稳定的最佳制度安排。（  ）","type":"judge","answer":["对"]},{"id":"X152","q":"改革开放是决定当代中国命运的关键一招。（  ）","type":"judge","answer":["对"]},{"id":"X153","q":"坚持走和平发展道路，是我们党根据时代发展潮流和我国根本利益做出的战略抉择，是新时代中国外交的基本原则。（  ）","type":"judge","answer":["对"]},{"id":"X154","q":"生态文明建设仅仅是生态环境部门的职责，与其他领域关系不大。（  ）","type":"judge","answer":["错"]},{"id":"X155","q":"实现中华民族伟大复兴的中国梦，保证人民安居乐业，国家安全是头等大事。（  ）","type":"judge","answer":["对"]},{"id":"X156","q":"保障和改善民生的重要原则是只要尽力而为，不要量力而行。（  ）","type":"judge","answer":["错"]},{"id":"X157","q":"周边是我国安身立命之所、发展繁荣之基。无论从地理方位、自然环境还是相互关系看，周边对我国都具有极为重要的战略意义。（  ）","type":"judge","answer":["对"]}];
+const BANK_WG = [{"id":"Q001","q":"1.（  ）是欧洲最早的文学形式","type":"single","options":[{"k":"A","v":"神话"},{"k":"B","v":"寓言"},{"k":"C","v":"抒情诗"},{"k":"D","v":"史诗"}],"answer":["A"],"src":"A"},{"id":"Q002","q":"2.古希腊神话大体可分为（  ）和英雄传说两大部分","type":"single","options":[{"k":"A","v":"神的谱系"},{"k":"B","v":"神的创造"},{"k":"C","v":"神的故事"},{"k":"D","v":"神的活动"}],"answer":["C"],"src":"A"},{"id":"Q003","q":"希腊神话中的神祇，像人一样，有情欲，有善恶，有计谋，互有血缘关系，都是人格化了的形象，这就是（  ）说","type":"single","options":[{"k":"A","v":"神、人同形同性"},{"k":"B","v":"人文主义"},{"k":"C","v":"宗教理性主义"},{"k":"D","v":"人本主义"}],"answer":["A"],"src":"A"},{"id":"Q004","q":"古希腊著名的女性抒情诗人是（  ）","type":"single","options":[{"k":"A","v":"萨福"},{"k":"B","v":"西塞罗"},{"k":"C","v":"安德罗尼库斯"},{"k":"D","v":"品达"}],"answer":["A"],"src":"A"},{"id":"Q005","q":"神话是借助（  ）以征服自然力，支配自然力，把自然力加以形象化；因而，随着这些自然力之实际上被支配，神话也就消失了","type":"single","options":[{"k":"A","v":"想象"},{"k":"B","v":"夸张"},{"k":"C","v":"变形"},{"k":"D","v":"制造工具"}],"answer":["A"],"src":"A"},{"id":"Q006","q":"古希腊文学的最高成就是（  ）","type":"single","options":[{"k":"A","v":"戏剧"},{"k":"B","v":"抒情诗"},{"k":"C","v":"荷马史诗"},{"k":"D","v":"神话"}],"answer":["C"],"src":"A"},{"id":"Q007","q":"《荷马史诗》又被称作是（  ）","type":"single","options":[{"k":"A","v":"人类史诗"},{"k":"B","v":"神话史诗"},{"k":"C","v":"民族史诗"},{"k":"D","v":"英雄史诗"}],"answer":["D"],"src":"A"},{"id":"Q008","q":"《奥德修纪》以隐喻的方式表达了（  ）的斗争","type":"single","options":[{"k":"A","v":"人与动物"},{"k":"B","v":"人与自然"},{"k":"C","v":"人类社会"},{"k":"D","v":"人与自我"}],"answer":["D"],"src":"A"},{"id":"Q009","q":"古希腊悲剧的内容，基本取材于（  ）和传说","type":"single","options":[{"k":"A","v":"寓言"},{"k":"B","v":"神话"},{"k":"C","v":"抒情诗 编年史"},{"k":"D","v":""}],"answer":["B"],"src":"A"},{"id":"Q010","q":"《俄狄浦斯王》表达的是（     ）抗争的主题","type":"single","options":[{"k":"A","v":"人与命运"},{"k":"B","v":"人与自然"},{"k":"C","v":"人与自我"},{"k":"D","v":"人与人"}],"answer":["A"],"src":"A"},{"id":"Q011","q":"古希腊三大悲剧家是","type":"multi","options":[{"k":"A","v":"埃斯库罗斯"},{"k":"B","v":"索福克勒斯"},{"k":"C","v":"欧里皮德斯"},{"k":"D","v":"阿里斯托芬"}],"answer":["A","B","C"],"src":"B"},{"id":"Q012","q":"欧洲文学的源头","type":"multi","options":[{"k":"A","v":"古希腊文学"},{"k":"B","v":"古罗马文学"},{"k":"C","v":"希伯来基督教文学"},{"k":"D","v":"巴比伦文学"}],"answer":["A","B","C"],"src":"B"},{"id":"Q013","q":"西方文学的两大渊源，文学史上称为“二希”传统","type":"single","options":[{"k":"A","v":"古希腊罗马文学 希伯来基督教文学"},{"k":"B","v":"古希腊文学  古罗马文学"},{"k":"C","v":"古希腊文学   希伯来文学"},{"k":"D","v":"古希腊文学  希伯来基督教文学"}],"answer":["A"],"src":"B"},{"id":"Q014","q":"古希腊戏剧是古希腊文学最辉煌的成就之一，起源于（  ）","type":"single","options":[{"k":"A","v":"古希腊民间文学"},{"k":"B","v":"古希腊人对酒神的祭祀"},{"k":"C","v":"古希腊人对文艺女神缪斯的祭祀"},{"k":"D","v":"古希腊人对太阳神阿波罗的祭祀"}],"answer":["B"],"src":"B"},{"id":"Q015","q":"欧洲第一部文人史诗","type":"single","options":[{"k":"A","v":"伊利亚特"},{"k":"B","v":"奥德赛"},{"k":"C","v":"俄狄浦斯王"},{"k":"D","v":"埃涅阿斯纪"}],"answer":["D"],"src":"B"},{"id":"Q016","q":"希腊神话中，特洛伊王子将写有“给最美的女神”的金苹果给了（ ）","type":"single","options":[{"k":"A","v":"赫拉"},{"k":"B","v":"埃里斯"},{"k":"C","v":"雅典娜"},{"k":"D","v":"阿佛洛狄特"}],"answer":["D"],"src":"B"},{"id":"Q017","q":"古希腊文学的主要成就是","type":"multi","options":[{"k":"A","v":"神话"},{"k":"B","v":"史诗"},{"k":"C","v":"戏剧"},{"k":"D","v":"散文"}],"answer":["A","B","C"],"src":"B"},{"id":"Q018","q":"古希腊神话包括（   ）和（  ）","type":"multi","options":[{"k":"A","v":"神的故事"},{"k":"B","v":"英雄传说"},{"k":"C","v":"三代天神的更迭"},{"k":"D","v":"特洛伊战争"}],"answer":["A","B"],"src":"B"},{"id":"Q019","q":"引发特洛伊战争美女是谁？","type":"single","options":[{"k":"A","v":"维纳斯"},{"k":"B","v":"雅典娜"},{"k":"C","v":"海伦"},{"k":"D","v":"勒达"}],"answer":["C"],"src":"B"},{"id":"Q020","q":"“任何神话都是用想象和借助想象以征服自然力、支配自然力，把自然力加以形象化”是谁的论断：（    ）","type":"single","options":[{"k":"A","v":"马克思"},{"k":"B","v":"恩格斯"},{"k":"C","v":"柏拉图"},{"k":"D","v":"亚里士多德"}],"answer":["A"],"src":"B"},{"id":"Q021","q":"荷马史诗中“木马计”的设计者是谁：（    ）","type":"single","options":[{"k":"A","v":"阿喀琉斯"},{"k":"B","v":"赫克托耳"},{"k":"C","v":"俄底修斯"},{"k":"D","v":"阿伽门侬"}],"answer":["C"],"src":"B"},{"id":"Q022","q":"描写俄底修斯十年海上漂流以及回家后与纠缠他妻子的求婚者斗争故事的史诗是：（    ）","type":"single","options":[{"k":"A","v":"《伊里亚特》"},{"k":"B","v":"《奥德赛》"},{"k":"C","v":"《伊尼德》"},{"k":"D","v":"《埃涅阿斯纪》"}],"answer":["B"],"src":"B"},{"id":"Q023","q":"（多选题) 关于荷马史诗，表述正确的是：（    ）","type":"multi","options":[{"k":"A","v":"荷马史诗生动地反映了奴隶制确立前后社会生活的全貌"},{"k":"B","v":"荷马史诗既有文学价值又有历史价值，是人类文明发展的“活化石”"},{"k":"C","v":"荷马史诗为后世文学提供了丰富的创作源泉"},{"k":"D","v":"荷马史诗开创了现实主义和浪漫主义两大流派的源头"}],"answer":["A","B","C","D"],"src":"B"},{"id":"Q024","q":"《伊里亚特》中，阿喀琉斯两次愤怒的原因是：（    ）","type":"multi","options":[{"k":"A","v":"阿伽门侬禁止他出战"},{"k":"B","v":"阿伽门侬抢走他最心爱的女战俘"},{"k":"C","v":"阿伽门侬逼他出战"},{"k":"D","v":"好朋友帕特勒克勒斯被赫克托耳杀死"}],"answer":["B","D"],"src":"B"},{"id":"Q025","q":"刻在古希腊太阳神阿波罗神庙上的一句名言是","type":"single","options":[{"k":"A","v":"认识你自己"},{"k":"B","v":"人的本性是善良"},{"k":"C","v":"人是万物的尺度"},{"k":"D","v":"人性的贪欲是罪恶的深渊"}],"answer":["A"],"src":"B"},{"id":"Q026","q":"荷马史诗包括 （ ）和（  ）","type":"multi","options":[{"k":"A","v":"伊利亚特"},{"k":"B","v":"奥德赛"},{"k":"C","v":"俄狄浦斯王"},{"k":"D","v":"特洛伊"}],"answer":["A","B"],"src":"B"},{"id":"Q027","q":"在《伊利亚特》中，出现的英雄人物形象有","type":"multi","options":[{"k":"A","v":"阿基琉斯"},{"k":"B","v":"赫克托尔"},{"k":"C","v":"帕里斯"},{"k":"D","v":"阿伽门农"}],"answer":["A","B","C","D"],"src":"B"},{"id":"Q028","q":"《伊利亚特》源自于历史上的哪场战争?","type":"single","options":[{"k":"A","v":"波希战争"},{"k":"B","v":"特洛伊战争"},{"k":"C","v":"提坦混战"},{"k":"D","v":"十字军东征"}],"answer":["B"],"src":"B"},{"id":"Q029","q":"《荷马史诗》的作者荷马出生地和主要活动地在","type":"single","options":[{"k":"A","v":"欧亚大陆"},{"k":"B","v":"古希腊"},{"k":"C","v":"小亚细亚"},{"k":"D","v":"特洛伊"}],"answer":["C"],"src":"B"},{"id":"Q030","q":"赫剌克勒斯的故事在希腊神话中属于哪一类?","type":"single","options":[{"k":"A","v":"神的故事"},{"k":"B","v":"人的故事"},{"k":"C","v":"英雄传说"},{"k":"D","v":"民间传说"}],"answer":["C"],"src":"B"},{"id":"Q031","q":"雅典娜是希腊神话中的什么神?","type":"single","options":[{"k":"A","v":"美神"},{"k":"B","v":"爱神"},{"k":"C","v":"智慧女神"},{"k":"D","v":"命运之神"}],"answer":["C"],"src":"B"},{"id":"Q032","q":"在希腊神话中的美神和爱神是","type":"single","options":[{"k":"A","v":"维纳斯"},{"k":"B","v":"赫拉"},{"k":"C","v":"阿佛洛狄忒"},{"k":"D","v":"海伦"}],"answer":["C"],"src":"B"},{"id":"Q033","q":"亚里斯多德的文艺理论著作是","type":"single","options":[{"k":"A","v":"《谈艺录》"},{"k":"B","v":"《理想国》"},{"k":"C","v":"《诗学》"},{"k":"D","v":"《诗艺》"}],"answer":["C"],"src":"B"},{"id":"Q034","q":"盗取天火给人类的神是","type":"single","options":[{"k":"A","v":"宙斯"},{"k":"B","v":"阿喀琉斯"},{"k":"C","v":"普罗米修斯"},{"k":"D","v":"赫剌克勒斯"}],"answer":["C"],"src":"B"},{"id":"Q035","q":"希腊神话产生于人类的什么时代?","type":"single","options":[{"k":"A","v":"童年时代"},{"k":"B","v":"少年时代"},{"k":"C","v":"英雄时代"},{"k":"D","v":"白银时代"}],"answer":["A"],"src":"B"},{"id":"Q036","q":"古希腊早期文学的主要成就是","type":"single","options":[{"k":"A","v":"神话和诗歌"},{"k":"B","v":"神话和史诗"},{"k":"C","v":"神话和戏剧"},{"k":"D","v":"抒情诗和寓言"}],"answer":["B"],"src":"B"},{"id":"Q037","q":"“阿喀琉斯的愤怒”是哪一部作品的基本主题?","type":"single","options":[{"k":"A","v":"《荷马史诗》"},{"k":"B","v":"《奥德赛 》"},{"k":"C","v":"《伊利亚特》"},{"k":"D","v":"《罗兰之歌》"}],"answer":["C"],"src":"B"},{"id":"Q038","q":"古希腊抒情诗人中最有影响的女诗人是","type":"single","options":[{"k":"A","v":"美狄亚"},{"k":"B","v":"阿里斯托芬"},{"k":"C","v":"萨福"},{"k":"D","v":"勃朗宁夫人"}],"answer":["C"],"src":"B"},{"id":"Q039","q":"古希腊文学中唯一一部表现劳动生活的长篇叙事诗是","type":"single","options":[{"k":"A","v":"《农事诗》"},{"k":"B","v":"《酒神颂》"},{"k":"C","v":"《工作与时日》"},{"k":"D","v":"《农夫和蛇》"}],"answer":["C"],"src":"B"},{"id":"Q040","q":"被称为“悲剧之父”的古希腊戏剧作家是","type":"single","options":[{"k":"A","v":"埃斯库罗斯"},{"k":"B","v":"索福克勒斯"},{"k":"C","v":"欧利比德斯"},{"k":"D","v":"阿里斯托芬"}],"answer":["A"],"src":"B"},{"id":"Q041","q":"古希腊奴隶制民主制最鼎盛时期的文学成就是","type":"single","options":[{"k":"A","v":"神话和史诗"},{"k":"B","v":"抒情诗和寓言"},{"k":"C","v":"戏剧和史诗"},{"k":"D","v":"戏剧和文艺理论"}],"answer":["D"],"src":"B"},{"id":"Q042","q":"古希腊悲剧源自古老的说唱艺术“山羊之歌”,也被称为","type":"single","options":[{"k":"A","v":"酒神颂"},{"k":"B","v":"英雄赞歌"},{"k":"C","v":"赞美诗"},{"k":"D","v":"城市歌谣"}],"answer":["A"],"src":"B"},{"id":"Q043","q":"柏拉图的文艺理论著作是","type":"single","options":[{"k":"A","v":"《谈艺录》"},{"k":"B","v":"《理想国》"},{"k":"C","v":"《诗学》"},{"k":"D","v":"《诗艺》"}],"answer":["B"],"src":"B"},{"id":"Q044","q":"中世纪文学一般是指（ ）","type":"single","options":[{"k":"A","v":"欧洲中世纪初期的文学"},{"k":"B","v":"欧洲中世纪中期的文学"},{"k":"C","v":"欧洲中世纪初期和中期的文学"},{"k":"D","v":"欧洲中世纪初期中期和晚期的文学"}],"answer":["C"],"src":"D"},{"id":"Q045","q":"《神曲》由哪几部分组成？","type":"multi","options":[{"k":"A","v":"《地狱》"},{"k":"B","v":"《炼狱》"},{"k":"C","v":"《天堂》"},{"k":"D","v":"《新生》"}],"answer":["A","B","C"],"src":"D"},{"id":"Q046","q":"中世纪文学中最主要的类型是","type":"single","options":[{"k":"A","v":"市民文学"},{"k":"B","v":"英雄史诗"},{"k":"C","v":"教会文学"},{"k":"D","v":"骑士文学"}],"answer":["C"],"src":"D"},{"id":"Q047","q":"圣经由＿＿组成","type":"multi","options":[{"k":"A","v":"《新约》"},{"k":"B","v":"《新生》"},{"k":"C","v":"《旧约》"},{"k":"D","v":"《地狱》"}],"answer":["A","C"],"src":"D"},{"id":"Q048","q":"骑士文学发源并盛行于","type":"single","options":[{"k":"A","v":"西班牙马德里"},{"k":"B","v":"意大利佛罗伦萨"},{"k":"C","v":"英国利物浦"},{"k":"D","v":"法国普罗旺斯"}],"answer":["D"],"src":"D"},{"id":"Q049","q":"被恩格斯称为“中世纪最后一位诗人，同时也是新世纪最初一位诗人”的是","type":"single","options":[{"k":"A","v":"薄伽丘"},{"k":"B","v":"彼得拉克"},{"k":"C","v":"维吉尔"},{"k":"D","v":"但丁"}],"answer":["D"],"src":"D"},{"id":"Q050","q":"《圣经》是一部宗教学著作,也是一部文学著作,其中的《旧约全书》也叫作","type":"single","options":[{"k":"A","v":"希伯来圣经"},{"k":"B","v":"犹太圣经"},{"k":"C","v":"基督教圣经"},{"k":"D","v":"四福音书"}],"answer":["A"],"src":"D"},{"id":"Q051","q":"在《圣经》中最具文学色彩的是","type":"single","options":[{"k":"A","v":"戏剧故事"},{"k":"B","v":"神话"},{"k":"C","v":"启示录"},{"k":"D","v":"教义部分"}],"answer":["B"],"src":"D"},{"id":"Q052","q":"意大利伟大诗人但丁出生于意大利的哪座城市?","type":"single","options":[{"k":"A","v":"米兰"},{"k":"B","v":"罗马"},{"k":"C","v":"佛罗伦萨"},{"k":"D","v":"威尼斯"}],"answer":["C"],"src":"D"},{"id":"Q053","q":"但丁的抒情诗集《新生》是献给谁的?","type":"single","options":[{"k":"A","v":"妻子"},{"k":"B","v":"邻家女孩"},{"k":"C","v":"勃朗宁夫人"},{"k":"D","v":"女神"}],"answer":["B"],"src":"D"},{"id":"Q054","q":"在《神曲》中引领但丁的灵魂升上天堂的女神是","type":"single","options":[{"k":"A","v":"海伦"},{"k":"B","v":"他的妻子"},{"k":"C","v":"贝雅特丽彩"},{"k":"D","v":"圣母玛利亚"}],"answer":["C"],"src":"D"},{"id":"Q055","q":"中世纪西班牙最著名的英雄史诗是","type":"single","options":[{"k":"A","v":"《罗兰之歌》"},{"k":"B","v":"《熙德之歌》"},{"k":"C","v":"《伊戈尔远征记》"},{"k":"D","v":"《十字军东征》"}],"answer":["B"],"src":"D"},{"id":"Q056","q":"中世纪法国最著名的英雄史诗是","type":"single","options":[{"k":"A","v":"《罗兰之歌》"},{"k":"B","v":"《熙德之歌》"},{"k":"C","v":"《伊戈尔远征记》"},{"k":"D","v":"《十字军东征》"}],"answer":["A"],"src":"D"},{"id":"Q057","q":"中世纪俄罗斯最著名的英雄史诗是","type":"single","options":[{"k":"A","v":"《罗兰之歌》"},{"k":"B","v":"《熙德之歌》"},{"k":"C","v":"《伊戈尔远征记》"},{"k":"D","v":"《十字军东征》"}],"answer":["C"],"src":"D"},{"id":"Q058","q":"引领但丁避开三头猛兽游历地狱的是","type":"single","options":[{"k":"A","v":"上帝耶和华"},{"k":"B","v":"基督耶稣"},{"k":"C","v":"教皇普尼法西"},{"k":"D","v":"诗人维吉尔"}],"answer":["D"],"src":"D"},{"id":"Q059","q":"《圣经》由几部分构成?","type":"multi","options":[{"k":"A","v":"《旧约全书》"},{"k":"B","v":"《新约全书》"},{"k":"C","v":"《约翰启示录》"},{"k":"D","v":"《马赛福音》"}],"answer":["A","B"],"src":"D"},{"id":"Q060","q":"但丁的第一部文学作品是","type":"single","options":[{"k":"A","v":"《神曲》"},{"k":"B","v":"《新生》"},{"k":"C","v":"《炼狱》"},{"k":"D","v":"《地狱》"}],"answer":["B"],"src":"D"},{"id":"Q061","q":"骑士精神以＿＿为信条，尚武，重视荣誉，爱慕和崇拜贵妇人","type":"multi","options":[{"k":"A","v":"忠君"},{"k":"B","v":"忠于贵族"},{"k":"C","v":"护教"},{"k":"D","v":"行侠"}],"answer":["A","C","D"],"src":"D"},{"id":"Q062","q":"关于人类的起源的传说诗围绕（  ）的故事叙述的","type":"single","options":[{"k":"A","v":"宙斯"},{"k":"B","v":"阿喀琉斯"},{"k":"C","v":"阿波罗"},{"k":"D","v":"普罗米修斯"}],"answer":["D"],"src":"C"},{"id":"Q063","q":"希腊神话中的智慧女神是（   ）","type":"single","options":[{"k":"A","v":"欧罗巴"},{"k":"B","v":"雅典娜"},{"k":"C","v":"阿芙洛狄特"},{"k":"D","v":"阿尔忒弥斯"}],"answer":["B"],"src":"C"},{"id":"Q064","q":"荷马史诗包括《伊利昂纪》和（  ）","type":"single","options":[{"k":"A","v":"《金驴记》"},{"k":"B","v":"《奥德修纪》"},{"k":"C","v":"《神谱》"},{"k":"D","v":"《埃涅阿斯纪》"}],"answer":["B"],"src":"C"},{"id":"Q065","q":"《伊利昂纪》以战争结束前（  ）天的战事为描写的重点","type":"single","options":[{"k":"A","v":"五十"},{"k":"B","v":"六十"},{"k":"C","v":"七十"},{"k":"D","v":"八十"}],"answer":["A"],"src":"C"},{"id":"Q066","q":"《俄狄浦斯王》的作者是（  ）","type":"single","options":[{"k":"A","v":"埃斯库罗斯"},{"k":"B","v":"索福克勒斯"},{"k":"C","v":"欧里庇得斯"},{"k":"D","v":"阿里斯托芬"}],"answer":["B"],"src":"C"},{"id":"Q067","q":"《俄狄浦斯王》被（  ） 称为“悲剧艺术的典范”","type":"single","options":[{"k":"A","v":"亚里士多德"},{"k":"B","v":"柏拉图"},{"k":"C","v":"苏格拉底"},{"k":"D","v":"修昔底德"}],"answer":["A"],"src":"C"},{"id":"Q068","q":"“英雄传说”的神话隐含了人性理解的原始形态，是原始初民对人性及其善恶本质的稚拙而浪漫的诗意理解与表达。（  ）","type":"judge","options":[{"k":"对","v":"正确"},{"k":"错","v":"错误"}],"answer":["对"],"src":"C"},{"id":"Q069","q":"1、“大学才子派”的戏剧创作为哪位剧作家的戏剧的出现准备了条件？","type":"single","options":[{"k":"A","v":"莫里哀 "},{"k":"B","v":"莫泊桑"},{"k":"C","v":"易卜生"},{"k":"D","v":"莎士比亚"}],"answer":["D"],"src":"E"},{"id":"Q070","q":"下列哪部作品的发表使西班牙的“骑士小说”从此销声匿迹？","type":"single","options":[{"k":"A","v":"《堂吉诃德》"},{"k":"B","v":"《哈姆雷特》"},{"k":"C","v":"《玫瑰传奇》"},{"k":"D","v":"“破晓歌”"}],"answer":["A"],"src":"E"},{"id":"Q071","q":"下列哪部作品不属于莎士比亚的“四大悲剧”？","type":"single","options":[{"k":"A","v":"《罗密欧与朱丽叶》"},{"k":"B","v":"《麦克白》"},{"k":"C","v":"《李尔王》"},{"k":"D","v":"《奥赛罗》"}],"answer":["A"],"src":"E"},{"id":"Q072","q":"人文主义的发祥地是","type":"single","options":[{"k":"A","v":"英国"},{"k":"B","v":"意大利"},{"k":"C","v":"德国"},{"k":"D","v":"法国"}],"answer":["B"],"src":"E"},{"id":"Q073","q":"谁被史家认为是第一个人文主义者？","type":"single","options":[{"k":"A","v":"莎士比亚"},{"k":"B","v":"塞万提斯"},{"k":"C","v":"彼特拉克"},{"k":"D","v":"拉伯雷"}],"answer":["C"],"src":"E"},{"id":"Q074","q":"英国文学史上最杰出的戏剧家，也是欧洲文艺复兴时期最重要、最伟大的作家，全世界最卓越的文学家之一","type":"single","options":[{"k":"A","v":"莎士比亚"},{"k":"B","v":"马洛"},{"k":"C","v":"弥尔顿"},{"k":"D","v":"拜伦"}],"answer":["A"],"src":"E"},{"id":"Q075","q":"人文主义的发祥地是？","type":"single","options":[{"k":"A","v":"英国"},{"k":"B","v":"意大利"},{"k":"C","v":"德国"},{"k":"D","v":"法国"}],"answer":["B"],"src":"E"},{"id":"Q076","q":"被称作“英国诗歌之父”的作家是","type":"single","options":[{"k":"A","v":"莎士比亚"},{"k":"B","v":"培根"},{"k":"C","v":"乔叟"},{"k":"D","v":"马洛"}],"answer":["C"],"src":"E"},{"id":"Q077","q":"莎士比亚早期唯一的一部悲剧是","type":"single","options":[{"k":"A","v":"《一坛黄金》"},{"k":"B","v":"《罗密欧与朱丽叶》"},{"k":"C","v":"《第十二夜》"},{"k":"D","v":"《威尼斯商人》"}],"answer":["B"],"src":"E"},{"id":"Q078","q":"《十日谈》的故事发生在哪里?","type":"single","options":[{"k":"A","v":"巴黎"},{"k":"B","v":"伦敦"},{"k":"C","v":"佛罗伦萨"},{"k":"D","v":"罗马"}],"answer":["C"],"src":"E"},{"id":"Q079","q":"乔叟的代表作《坎特伯雷故事集》是模仿哪部作品的?","type":"single","options":[{"k":"A","v":"《十日谈》"},{"k":"B","v":"《一千零一夜》"},{"k":"C","v":"《第十二夜》"},{"k":"D","v":"《乌托邦》"}],"answer":["A"],"src":"E"},{"id":"Q080","q":"意大利第一位短篇小说家是","type":"single","options":[{"k":"A","v":"薄伽丘"},{"k":"B","v":"彼得拉克"},{"k":"C","v":"拉伯雷"},{"k":"D","v":"塔索"}],"answer":["A"],"src":"E"},{"id":"Q081","q":"下列哪些是莎士比亚的作品？","type":"multi","options":[{"k":"A","v":"《第十二夜》"},{"k":"B","v":"《仲夏夜之梦》"},{"k":"C","v":"《暴风雨》"},{"k":"D","v":"《大雷雨》"}],"answer":["A","B","C"],"src":"E"},{"id":"Q082","q":"下列属于莎士比亚悲剧《哈姆雷特》中的人物的是？","type":"multi","options":[{"k":"A","v":"夏洛克"},{"k":"B","v":"克劳狄斯"},{"k":"C","v":"雷欧提斯"},{"k":"D","v":"伊阿古"}],"answer":["B","C"],"src":"E"},{"id":"Q083","q":"下面属于莎士比亚的“历史剧”的是？","type":"multi","options":[{"k":"A","v":"《小癞子》"},{"k":"B","v":"《亨利四世》"},{"k":"C","v":"《威尼斯商人》"},{"k":"D","v":"《理查二世》"}],"answer":["B","D"],"src":"E"},{"id":"Q084","q":"最能体现莫里哀喜剧创作民主倾向的人物是","type":"single","options":[{"k":"A","v":"唐璜（《唐璜》）"},{"k":"B","v":"阿尔塞斯特（《恨世者》）"},{"k":"C","v":"奥尔恭（《伪君子》）"},{"k":"D","v":"史嘉本（《史嘉本的诡计》）"}],"answer":["D"],"src":"E"},{"id":"Q085","q":"巴洛克文学起源于","type":"single","options":[{"k":"A","v":"英国和法国"},{"k":"B","v":"意大利和西班牙"},{"k":"C","v":"葡萄牙和西班牙"},{"k":"D","v":"法国和德国"}],"answer":["B"],"src":"E"},{"id":"Q086","q":"古典主义文学要求该文学体裁必须遵守“三一律”的是","type":"single","options":[{"k":"A","v":"小说"},{"k":"B","v":"诗歌"},{"k":"C","v":"戏剧"},{"k":"D","v":"散文"}],"answer":["C"],"src":"E"},{"id":"Q087","q":"法国古典主义悲剧的创始人是谁？","type":"single","options":[{"k":"A","v":"高乃依"},{"k":"B","v":"拉辛"},{"k":"C","v":"布瓦洛"},{"k":"D","v":"莫里哀"}],"answer":["A"],"src":"E"},{"id":"Q088","q":"英国诗人弥尔顿的哪部作品被誉为世界文学中文人史诗的典范","type":"single","options":[{"k":"A","v":"失乐园"},{"k":"B","v":"复乐园"},{"k":"C","v":"力士参孙"},{"k":"D","v":"天路历程"}],"answer":["A"],"src":"E"},{"id":"Q089","q":"莫里哀在哪部戏剧中塑造了答尔丢夫的形象","type":"single","options":[{"k":"A","v":"可笑的女才子"},{"k":"B","v":"伪君子"},{"k":"C","v":"无病呻吟"},{"k":"D","v":"悭吝人"}],"answer":["B"],"src":"E"},{"id":"Q090","q":"下列属于西方文学史上四大吝啬鬼形象的是","type":"multi","options":[{"k":"A","v":"老葛朗台"},{"k":"B","v":"泼留希金"},{"k":"C","v":"答尔丢夫"},{"k":"D","v":"夏洛克"}],"answer":["A","B","D"],"src":"E"},{"id":"Q091","q":"巴洛克文学起源于＿＿，后流行于欧洲","type":"multi","options":[{"k":"A","v":"法国"},{"k":"B","v":"意大利"},{"k":"C","v":"英国"},{"k":"D","v":"西班牙"}],"answer":["B","D"],"src":"E"},{"id":"Q092","q":"下列属于清教徒文学的是","type":"multi","options":[{"k":"A","v":"《失乐园》"},{"k":"B","v":"《复乐园》"},{"k":"C","v":"《天路历程》"},{"k":"D","v":"《妇人学堂》"}],"answer":["A","B","C"],"src":"E"},{"id":"Q093","q":"“三一律”指的是以下哪些方面的要求？","type":"multi","options":[{"k":"A","v":"时间"},{"k":"B","v":"地点"},{"k":"C","v":"人物"},{"k":"D","v":"行动"}],"answer":["A","B","D"],"src":"E"},{"id":"Q094","q":"古典主义三一律创作规则是指戏剧剧本哪三个元素必须完整一致","type":"multi","options":[{"k":"A","v":"情节"},{"k":"B","v":"地点"},{"k":"C","v":"时间"},{"k":"D","v":"人物"}],"answer":["A","B","C"],"src":"E"},{"id":"Q095","q":"世界文学作品中的四大吝啬鬼形象","type":"multi","options":[{"k":"A","v":"莎士比亚的《威尼斯商人》中的夏洛克"},{"k":"B","v":"莫里哀的《悭吝人》中的阿巴贡"},{"k":"C","v":"果戈理的《死魂灵》中的泼留希金"},{"k":"D","v":"巴尔扎克的《欧也妮·葛朗台》中的葛朗台"}],"answer":["A","B","C","D"],"src":"E"},{"id":"Q096","q":"以“理性”为武器，反对封建势力的残余，并揭露资本主义制度所暴露出的阴暗面，这种启蒙文学发生在","type":"single","options":[{"k":"A","v":"英国"},{"k":"B","v":"法国"},{"k":"C","v":"德国"},{"k":"D","v":"意大利"}],"answer":["B"],"src":"E"},{"id":"Q097","q":"斯威夫特在英国文学中所开创的传统是","type":"single","options":[{"k":"A","v":"现实主义传统"},{"k":"B","v":"浪漫主义传统"},{"k":"C","v":"讽刺传统"},{"k":"D","v":"空想社会主义传统"}],"answer":["C"],"src":"E"},{"id":"Q098","q":"狄德罗的作品中被恩格斯称为“辩证法的杰作”的是","type":"single","options":[{"k":"A","v":"《私生子》"},{"k":"B","v":"《修女》"},{"k":"C","v":"《宿命论者雅克》"},{"k":"D","v":"《拉摩的侄儿》"}],"answer":["D"],"src":"E"},{"id":"Q099","q":"《老实人》中宣称“一切都是尽善尽美”的人物是","type":"single","options":[{"k":"A","v":"布鲁图斯"},{"k":"B","v":"查第格"},{"k":"C","v":"老实人"},{"k":"D","v":"邦葛罗斯"}],"answer":["D"],"src":"E"},{"id":"Q100","q":"将中国元代杂剧《赵氏孤儿》改编为悲剧《中国孤儿》的作家是","type":"single","options":[{"k":"A","v":"孟德斯鸠"},{"k":"B","v":"伏尔泰"},{"k":"C","v":"狄德罗"},{"k":"D","v":"卢梭"}],"answer":["B"],"src":"E"},{"id":"Q101","q":"卢梭的哪部作品是一部用书信体写成的爱情小说，它取材于中世纪古老的爱情故事","type":"single","options":[{"k":"A","v":"新爱洛绮丝"},{"k":"B","v":"爱弥尔"},{"k":"C","v":"少年维特之烦恼"},{"k":"D","v":"忏悔录"}],"answer":["A"],"src":"E"},{"id":"Q102","q":"启蒙运动是一场＿＿运动","type":"multi","options":[{"k":"A","v":"思想运动"},{"k":"B","v":"政治运动"},{"k":"C","v":"宗教运动"},{"k":"D","v":"文化运动"}],"answer":["A","D"],"src":"E"},{"id":"Q103","q":"下列属于法国的启蒙运动思想家是","type":"multi","options":[{"k":"A","v":"孟德斯鸠"},{"k":"B","v":"狄德罗"},{"k":"C","v":"歌德"},{"k":"D","v":"卢梭"}],"answer":["A","B","D"],"src":"E"},{"id":"Q104","q":"下列属于狂飙突进运动主将的是","type":"multi","options":[{"k":"A","v":"歌德"},{"k":"B","v":"席勒"},{"k":"C","v":"笛福"},{"k":"D","v":"博马舍"}],"answer":["A","B"],"src":"E"},{"id":"Q105","q":"下列属于英国现实主义小说的是","type":"multi","options":[{"k":"A","v":"《鲁滨逊漂流记》"},{"k":"B","v":"《格列佛游记》"},{"k":"C","v":"《浮士德》"},{"k":"D","v":"《爱弥儿》"}],"answer":["A","B"],"src":"E"},{"id":"Q106","q":"被恩格斯称为“天才的预言家”的英国浪漫主义诗人是","type":"single","options":[{"k":"A","v":"雪莱"},{"k":"B","v":"拜伦"},{"k":"C","v":"济慈"},{"k":"D","v":"骚塞"}],"answer":["A"],"src":"F"},{"id":"Q107","q":"俄国文学史上第一位抒情诗人、俄国浪漫主义文学的奠基人是","type":"single","options":[{"k":"A","v":"普希金"},{"k":"B","v":"莱蒙托夫"},{"k":"C","v":"茹科夫斯基"},{"k":"D","v":"雷列耶夫"}],"answer":["C"],"src":"F"},{"id":"Q108","q":"美国建国后第一位获得国际声誉的作家，有“美国文学之父”之称的作家是","type":"single","options":[{"k":"A","v":"欧·亨利"},{"k":"B","v":"华盛顿·欧文"},{"k":"C","v":"惠特曼"},{"k":"D","v":"库珀"}],"answer":["B"],"src":"F"},{"id":"Q109","q":"19世纪美国杰出的浪漫主义小说家麦尔维尔的代表作是","type":"single","options":[{"k":"A","v":"《骗子》"},{"k":"B","v":"《白鲸》"},{"k":"C","v":"《红字》"},{"k":"D","v":"《阿达拉》"}],"answer":["B"],"src":"F"},{"id":"Q110","q":"《茶花女》作为被翻译、介绍到中国最早的法国小说，其作者是著名的小说家","type":"single","options":[{"k":"A","v":"缪塞"},{"k":"B","v":"大仲马"},{"k":"C","v":"乔治·桑"},{"k":"D","v":"小仲马"}],"answer":["D"],"src":"F"},{"id":"Q111","q":"下列属于雪莱的作品的是","type":"single","options":[{"k":"A","v":"《弗兰肯斯坦》"},{"k":"B","v":"《解放了的普罗米修斯》"},{"k":"C","v":"《唐璜》"},{"k":"D","v":"《恰尔德·哈洛尔德游记》"}],"answer":["B"],"src":"F"},{"id":"Q112","q":"下列不属于乔治·桑的作品的是","type":"single","options":[{"k":"A","v":"《安吉堡的磨工》"},{"k":"B","v":"《德伯家的苔丝》"},{"k":"C","v":"《魔沼》"},{"k":"D","v":"《小法岱特》"}],"answer":["B"],"src":"F"},{"id":"Q113","q":"下列不属于雨果的作品的是","type":"single","options":[{"k":"A","v":"《九三年》"},{"k":"B","v":"《巴黎圣母院》"},{"k":"C","v":"《草叶集》"},{"k":"D","v":"《悲惨世界》"}],"answer":["C"],"src":"F"},{"id":"Q114","q":"雨果一贯被视为浪漫主义文学的领军人物，但在《悲惨世界》中,__________与浪漫主义实现了完整结合，更具丰富的艺术魅力","type":"single","options":[{"k":"A","v":"现实主义"},{"k":"B","v":"理性主义"},{"k":"C","v":"启蒙主义"},{"k":"D","v":"科学主义"}],"answer":["A"],"src":"F"},{"id":"Q115","q":"“美即是真,真即是美”的美学观点是济慈在(     )中提出的","type":"single","options":[{"k":"A","v":"《秋颂》"},{"k":"B","v":"《忧郁颂》"},{"k":"C","v":"《夜莺颂》"},{"k":"D","v":"《希腊古瓮颂》"}],"answer":["D"],"src":"F"},{"id":"Q116","q":"下列人物中不属于拜伦作品中的“拜伦式英雄”形象的是","type":"single","options":[{"k":"A","v":"曼弗雷德"},{"k":"B","v":"康拉德"},{"k":"C","v":"恰尔德·哈洛尔德"},{"k":"D","v":"唐璜"}],"answer":["D"],"src":"F"},{"id":"Q117","q":"拜伦著名的政治抒情诗《哀希腊》出自","type":"single","options":[{"k":"A","v":"《懒散的时日》"},{"k":"B","v":"《东方叙事诗》"},{"k":"C","v":"《唐璜》"},{"k":"D","v":"《恰尔德·哈洛尔德游记》"}],"answer":["C"],"src":"F"},{"id":"Q118","q":"雨果在(       )中提出了“浪漫主义不过是文学上的自由主义”的著名观点","type":"single","options":[{"k":"A","v":"《巴黎圣母院·序言》"},{"k":"B","v":"《海上劳工·序言》"},{"k":"C","v":"《悲惨世界·序言》"},{"k":"D","v":"《克伦威尔·序言》"}],"answer":["D"],"src":"F"},{"id":"Q119","q":"批判现实主义的第一篇宣言是","type":"single","options":[{"k":"A","v":"《拉辛与莎士比亚》"},{"k":"B","v":"《＜克伦威尔＞序言》"},{"k":"C","v":"《论浪漫派》"},{"k":"D","v":"《实验小说》"}],"answer":["A"],"src":"F"},{"id":"Q120","q":"《红与黑》中的“红”代表","type":"single","options":[{"k":"A","v":"拿破仑理想和热情"},{"k":"B","v":"宗教之路"},{"k":"C","v":"工人阶级革命"},{"k":"D","v":"爱情自由"}],"answer":["A"],"src":"F"},{"id":"Q121","q":"《高老头》中体现了封建贵族走向没落的人物是","type":"single","options":[{"k":"A","v":"拉斯蒂涅"},{"k":"B","v":"鲍赛昂夫人"},{"k":"C","v":"高里奥先生"},{"k":"D","v":"伏脱冷"}],"answer":["B"],"src":"F"},{"id":"Q122","q":"坚持以忍让和博爱立世的人物梅什金出自陀思妥耶夫斯基的","type":"single","options":[{"k":"A","v":"《罪与罚》"},{"k":"B","v":"《白痴》"},{"k":"C","v":"《群魔》"},{"k":"D","v":"《卡拉马佐夫兄弟》"}],"answer":["B"],"src":"F"},{"id":"Q123","q":"长篇小说《双城记》的“双城”指的是","type":"single","options":[{"k":"A","v":"伦敦与巴黎"},{"k":"B","v":"伦敦与米兰"},{"k":"C","v":"米兰与巴黎"},{"k":"D","v":"日内瓦与米兰"}],"answer":["A"],"src":"F"},{"id":"Q124","q":"巴尔扎克把《人间喜剧》不包括以下哪一类？","type":"single","options":[{"k":"A","v":"风俗研究"},{"k":"B","v":"分析研究"},{"k":"C","v":"现象研究"},{"k":"D","v":"哲学研究"}],"answer":["C"],"src":"F"},{"id":"Q125","q":"下列属于英国批判现实主义文学的作品是","type":"single","options":[{"k":"A","v":"《当代英雄》"},{"k":"B","v":"《简·爱》"},{"k":"C","v":"《罪与罚》"},{"k":"D","v":"《红与黑》"}],"answer":["B"],"src":"F"},{"id":"Q126","q":"狄更斯直接描写劳资矛盾的小说是","type":"single","options":[{"k":"A","v":"《董贝父子》"},{"k":"B","v":"《艰难时世》"},{"k":"C","v":"《马丁·朱述尔维特》"},{"k":"D","v":"《远大前程》"}],"answer":["B"],"src":"F"},{"id":"Q127","q":"契诃夫在他的短篇小说（     ）中用讽刺手法塑造了一个旧制度的卫道士、新事物的反对者的典型——别里科夫形象","type":"single","options":[{"k":"A","v":"《姚内奇》"},{"k":"B","v":"《变色龙》"},{"k":"C","v":"《一个官员的死》"},{"k":"D","v":"《套中人》"}],"answer":["D"],"src":"F"},{"id":"Q128","q":"果戈理著名讽刺喜剧《钦差大臣》中的那个假钦差大臣名叫（    ）","type":"single","options":[{"k":"A","v":"赫列斯达科夫"},{"k":"B","v":"别里科夫"},{"k":"C","v":"巴扎洛夫"},{"k":"D","v":"乞乞科夫"}],"answer":["A"],"src":"F"},{"id":"Q129","q":"短篇小说《羊脂球》是（     ）的成名作","type":"single","options":[{"k":"A","v":"左拉"},{"k":"B","v":"哈代"},{"k":"C","v":"于斯曼"},{"k":"D","v":"莫泊桑"}],"answer":["D"],"src":"F"},{"id":"Q130","q":"“幸福的家庭总是相似的,不幸的家庭各有各的不幸”是()开头的第句话","type":"single","options":[{"k":"A","v":"《克莱采奏鸣曲》"},{"k":"B","v":"《安娜·卡列尼娜》"},{"k":"C","v":"《伊凡·伊里奇之死》"},{"k":"D","v":"《谢尔盖神父》"}],"answer":["B"],"src":"F"}];
+const SUBJECTS = {
+  xg:{name:'习近平新时代中国特色社会主义思想概论',bank:BANK_XG,ls:'xg_wrong_v1'},
+  wg:{name:'外国文学',bank:BANK_WG,ls:'wg_wrong_v1'}
+};
+let ALL = [];
+let wrongSet = new Set();
+const CATS = [
+  {k:'all',name:'全部题目'},
+  {k:'single',name:'单选题'},
+  {k:'multi',name:'多选题'},
+  {k:'judge',name:'判断题'}
+];
+const state={subject:'xg',mode:'order',cat:'all',queue:[],idx:0,answers:{},seconds:0,timer:null,running:false,pending:[],pendingId:null,started:false};
+function loadWrong(){wrongSet=new Set();try{wrongSet=new Set(JSON.parse(localStorage.getItem(SUBJECTS[state.subject].ls)||'[]'));}catch(e){}}
+function setSubject(sub){
+  clearInterval(state.timer);state.running=false;
+  state.subject=sub;state.cat='all';state.mode='order';state.started=false;
+  ALL=SUBJECTS[sub].bank;loadWrong();
+  document.querySelectorAll('.subjectbar button').forEach(b=>b.classList.toggle('active',b.dataset.sub===sub));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  $('#welcome').style.display='block';$('#main').style.display='none';$('#statbar').style.display='none';
+  $('#scoreModal').classList.remove('show');$('#drawer').classList.remove('open');$('#overlay').classList.remove('show');
+  $('#subName').textContent=SUBJECTS[sub].name;
+  renderChips();updateCounts();syncTop();window.scrollTo({top:0,behavior:'smooth'});
+}
+function syncTop(){const h=document.querySelector('header').offsetHeight;document.querySelector('.subbar').style.top=h+'px';}
+window.addEventListener('resize',syncTop);
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function fmt(s){const m=Math.floor(s/60),ss=s%60;return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function filtered(){return state.cat==='all'?ALL:ALL.filter(q=>q.type===state.cat);}
+function catCount(cat){return cat==='all'?ALL.length:ALL.filter(q=>q.type===cat).length;}
+function wrongCountCat(){return ALL.filter(q=>wrongSet.has(q.id)&&(state.cat==='all'||q.type===state.cat)).length;}
 
-  const GRID = 20;
-  const CELL = canvas.width / GRID;
+function renderChips(){
+  $('#chips').innerHTML=CATS.map(c=>`<div class="chip ${c.k===state.cat?'active':''}" onclick="setCat('${c.k}')">${c.name}<span class="c">${catCount(c.k)}</span></div>`).join('');
+}
+function setCat(k){
+  state.cat=k;
+  const name=CATS.find(c=>c.k===k).name;
+  $('#curCatName').textContent=name;
+  renderChips();updateCounts();
+}
+function updateCounts(){
+  $('#nOrder').textContent=catCount(state.cat)+' 题';
+  $('#nRandom').textContent=catCount(state.cat)+' 题';
+  $('#wrongCount').textContent=wrongCountCat();
+  $('#nWrong').textContent=wrongCountCat()+' 题';
+}
 
-  // 食物 / 道具类型（chance 为权重）
-  const TYPES = {
-    normal: { emoji: '🍎', color: '#ff6b6b', score: 10,  chance: 0.52 },
-    gold:   { emoji: '⭐', color: '#ffd93d', score: 30,  chance: 0.15, life: 8 },
-    bomb:   { emoji: '💣', color: '#a06cd5', score: -10, chance: 0.15 },
-    shield: { emoji: '🛡️', color: '#4dabf7',              chance: 0.09 },
-    x2:     { emoji: '⚡', color: '#51cf66',              chance: 0.09 }
-  };
-
-  let snake, dir, nextDir, food, score, running, paused;
-  let shieldT, x2T;            // 剩余效果时间（秒）
-  let particles = [];
-  let lastTime = 0, acc = 0;
-
-  let best = parseInt(localStorage.getItem('snakeBest') || '0', 10);
-  bestEl.textContent = best;
-
-  // ---------- 初始化 ----------
-  function reset() {
-    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-    dir = { x: 1, y: 0 };
-    nextDir = { x: 1, y: 0 };
-    score = 0;
-    shieldT = 0;
-    x2T = 0;
-    particles = [];
-    scoreEl.textContent = '0';
-    updateBadges();
-    spawnFood();
+function prepQuestion(q,mode){
+  if(mode!=='random'||q.type==='judge')return q;
+  const opts=shuffle(q.options);
+  const newOpts=opts.map((o,i)=>({k:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i],v:o.v}));
+  const map={};
+  q.options.forEach(orig=>{const ni=opts.findIndex(o=>o.v===orig.v);if(ni>=0)map[orig.k]=newOpts[ni].k;});
+  const answer=(q.answer||[]).map(a=>map[a]||a).sort();
+  return {...q,options:newOpts,answer};
+}
+function startMode(mode){
+  let base=filtered();
+  if(mode==='wrong'){
+    base=base.filter(q=>wrongSet.has(q.id));
+    if(!base.length){alert('当前分类的错题集还是空的，先去做题吧！');return;}
   }
-
-  // 按权重随机选类型
-  function pickType() {
-    const r = Math.random();
-    let acc = 0;
-    for (const key in TYPES) {
-      acc += TYPES[key].chance;
-      if (r < acc) return key;
-    }
-    return 'normal';
-  }
-
-  function spawnFood() {
-    let pos;
-    do {
-      pos = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
-    } while (snake.some(s => s.x === pos.x && s.y === pos.y));
-    const type = pickType();
-    food = { ...pos, type, life: TYPES[type].life || Infinity };
-  }
-
-  function updateBadges() {
-    shieldBadge.style.display = shieldT > 0 ? '' : 'none';
-    x2Badge.style.display = x2T > 0 ? '' : 'none';
-    shieldTimeEl.textContent = Math.ceil(shieldT);
-    x2TimeEl.textContent = Math.ceil(x2T);
-  }
-
-  // ---------- 粒子特效 ----------
-  function emitParticles(x, y, color, n) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 0.04 + Math.random() * 0.12;
-      particles.push({
-        x: x * CELL + CELL / 2,
-        y: y * CELL + CELL / 2,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        life: 1,
-        color
-      });
-    }
-  }
-
-  function updateParticles(dt) {
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= dt / 500;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-  }
-
-  // ---------- 逻辑 ----------
-  function step() {
-    dir = nextDir;
-    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-    // 撞墙：有护盾则穿墙，否则结束
-    if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID) {
-      if (shieldT > 0) {
-        head.x = (head.x + GRID) % GRID;
-        head.y = (head.y + GRID) % GRID;
-      } else {
-        return gameOver();
-      }
-    }
-
-    // 撞自己：有护盾则穿过
-    const hitSelf = snake.some(s => s.x === head.x && s.y === head.y);
-    if (hitSelf && shieldT <= 0) return gameOver();
-
-    snake.unshift(head);
-
-    if (head.x === food.x && head.y === food.y) {
-      const t = TYPES[food.type];
-      eatFood(t);
-      emitParticles(food.x, food.y, t.color, t.score < 0 ? 10 : 16);
-      spawnFood();
-    } else {
-      snake.pop();
-    }
-
-    return true;
-  }
-
-  function eatFood(t) {
-    if (t.score < 0) {
-      // 炸弹：扣分并缩短
-      score = Math.max(0, score + t.score);
-      if (snake.length > 2) snake.pop();
-      else if (snake.length === 1) snake.pop();
-    } else if (t.emoji === '🛡️') {
-      shieldT = 5;
-    } else if (t.emoji === '⚡') {
-      x2T = 8;
-    } else {
-      // 普通 / 金苹果，双倍分时翻倍
-      score += (x2T > 0) ? t.score * 2 : t.score;
-    }
-    scoreEl.textContent = score;
-    updateBadges();
-  }
-
-  function gameOver() {
-    running = false;
-    if (score > best) {
-      best = score;
-      bestEl.textContent = best;
-      localStorage.setItem('snakeBest', String(best));
-    }
-    overlay.style.display = 'flex';
-    overlayTitle.textContent = '游戏结束';
-    overlayText.textContent = `本局得分：${score}`;
-    startBtn.textContent = '重新开始';
-  }
-
-  function start() {
-    reset();
-    running = true;
-    paused = false;
-    overlay.style.display = 'none';
-    lastTime = 0;
-    acc = 0;
-    draw();
-    requestAnimationFrame(frame);
-  }
-
-  function togglePause() {
-    if (!running) return;
-    paused = !paused;
-    if (paused) {
-      overlay.style.display = 'flex';
-      overlayTitle.textContent = '已暂停';
-      overlayText.textContent = '按空格继续';
-      startBtn.textContent = '继续';
-    } else {
-      overlay.style.display = 'none';
-      lastTime = 0;
-    }
-  }
-
-  function changeDir(x, y) {
-    if (x === -dir.x && y === -dir.y) return;
-    nextDir = { x, y };
-  }
-
-  // ---------- 渲染主循环 ----------
-  function frame(t) {
-    if (!lastTime) lastTime = t;
-    const dt = t - lastTime;
-    lastTime = t;
-
-    if (running && !paused) {
-      // 效果计时
-      if (shieldT > 0) { shieldT -= dt / 1000; if (shieldT <= 0) shieldT = 0; updateBadges(); }
-      if (x2T > 0)     { x2T -= dt / 1000;     if (x2T <= 0) x2T = 0;         updateBadges(); }
-
-      // 限时食物倒计时
-      if (food.life !== Infinity) {
-        food.life -= dt / 1000;
-        if (food.life <= 0) spawnFood();
-      }
-
-      // 蛇按固定间隔步进
-      acc += dt;
-      const speed = Math.max(70, 160 - score * 0.4);
-      while (acc >= speed && running) {
-        acc -= speed;
-        if (!step()) break;
-      }
-    }
-
-    updateParticles(dt);
-    draw();
-    requestAnimationFrame(frame);
-  }
-
-  // ---------- 绘制 ----------
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // 食物
-    const t = TYPES[food.type];
-    // 限时食物闪烁提示
-    if (food.life !== Infinity && food.life < 2 && Math.floor(food.life * 4) % 2 === 0) {
-      // 闪烁时跳过绘制
-    } else {
-      ctx.font = `${CELL - 4}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(t.emoji, food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
-      // 限时食物画倒计时环
-      if (food.life !== Infinity) {
-        ctx.strokeStyle = '#ffd93d';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL / 2 - 1,
-          -Math.PI / 2, -Math.PI / 2 + (food.life / TYPES.gold.life) * Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    // 蛇
-    snake.forEach((seg, i) => {
-      const head = i === 0;
-      let color = head ? '#4ecca3' : '#5fe6ba';
-      if (shieldT > 0 && Math.floor(Date.now() / 100) % 2 === 0) color = '#ffd93d';
-      if (x2T > 0) color = head ? '#51cf66' : '#8ce99a';
-      ctx.fillStyle = color;
-      const pad = 1;
-      const r = CELL / 2 - 1;
-      ctx.beginPath();
-      ctx.roundRect(seg.x * CELL + pad, seg.y * CELL + pad, CELL - pad * 2, CELL - pad * 2, r);
-      ctx.fill();
-
-      // 蛇头眼睛
-      if (head) {
-        ctx.fillStyle = '#fff';
-        const ex = dir.x, ey = dir.y;
-        const cx = seg.x * CELL + CELL / 2;
-        const cy = seg.y * CELL + CELL / 2;
-        const ox = ey !== 0 ? 4 : 0;
-        const oy = ex !== 0 ? 4 : 0;
-        const fx = ex !== 0 ? ex * 3 : 0;
-        const fy = ey !== 0 ? ey * 3 : 0;
-        ctx.beginPath();
-        ctx.arc(cx + fx + ox, cy + fy + oy, 2, 0, Math.PI * 2);
-        ctx.arc(cx + fx - ox, cy + fy - oy, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-
-    // 粒子
-    particles.forEach(p => {
-      ctx.globalAlpha = p.life;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-  }
-
-  // ---------- 键盘事件 ----------
-  document.addEventListener('keydown', (e) => {
-    const key = e.key;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) {
-      e.preventDefault();
-    }
-    if (key === ' ') {
-      if (!running) start();
-      else togglePause();
-      return;
-    }
-    switch (key) {
-      case 'ArrowUp': case 'w': case 'W': changeDir(0, -1); break;
-      case 'ArrowDown': case 's': case 'S': changeDir(0, 1); break;
-      case 'ArrowLeft': case 'a': case 'A': changeDir(-1, 0); break;
-      case 'ArrowRight': case 'd': case 'D': changeDir(1, 0); break;
-    }
+  state.mode=mode;
+  state.queue=(mode==='random'?shuffle(base):base).map(q=>prepQuestion(q,mode));
+  state.idx=0;state.answers={};state.seconds=0;state.pending=[];state.pendingId=null;state.started=true;
+  clearInterval(state.timer);
+  state.timer=setInterval(()=>{if(state.running){state.seconds++;updateStat();}},1000);
+  state.running=true;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  $('#welcome').style.display='none';$('#main').style.display='block';$('#statbar').style.display='flex';
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+function render(){
+  const q=state.queue[state.idx];if(!q)return;
+  if(state.pendingId!==q.id){state.pending=[];state.pendingId=q.id;}
+  const rec=state.answers[q.id];
+  const typeName={single:'单选题',multi:'多选题',judge:'判断题'}[q.type];
+  let h='<div class="qhead"><span class="tag '+q.type+'">'+typeName+'</span>'+
+        '<span class="qnum">第 '+(state.idx+1)+' / '+state.queue.length+' 题</span></div>'+
+        '<div class="qtext">'+esc(q.q)+'</div><div class="opts">';
+  const options=q.type==='judge'?[{k:'对',v:'正确'},{k:'错',v:'错误'}]:q.options;
+  options.forEach(o=>{
+    let cls='opt';
+    if(rec){if((q.answer||[]).includes(o.k))cls+=' correct';else if((rec.sel||[]).includes(o.k))cls+=' wrongsel';}
+    else if(state.pending.includes(o.k))cls+=' selected';
+    const txt=q.type==='judge'?(o.k==='对'?'正确':'错误'):esc(o.v);
+    h+='<div class="'+cls+'" data-op="'+o.k+'"><span class="ok">'+o.k+'</span><span class="ot">'+txt+'</span></div>';
   });
-
-  // ---------- 触屏滑动控制（新增） ----------
-  let touchStartX = 0;
-  let touchStartY = 0;
-  canvas.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    if (!running) start();
-  });
-  canvas.addEventListener('touchmove', (e) => {
-    e.preventDefault();
-  });
-  canvas.addEventListener('touchend', (e) => {
-    const endX = e.changedTouches[0].clientX;
-    const endY = e.changedTouches[0].clientY;
-    const dx = endX - touchStartX;
-    const dy = endY - touchStartY;
-    const threshold = 30;
-    if (Math.abs(dx) > Math.abs(dy)) {
-      if (dx > threshold) changeDir(1,0);
-      else if (dx < -threshold) changeDir(-1,0);
-    } else {
-      if (dy > threshold) changeDir(0,1);
-      else if (dy < -threshold) changeDir(0,-1);
-    }
-  });
-
-  startBtn.addEventListener('click', start);
-
-  // 初始画面
-  reset();
-  draw();
-})();
+  h+='</div>';
+  if(rec){
+    h+='<div class="feedback '+(rec.correct?'ok-fb':'no-fb')+'">'+
+       '<b>'+(rec.correct?'✓ 回答正确':'✗ 回答错误')+'</b>'+
+       '<span>正确答案：'+(q.answer||[]).join('、')+'　你的答案：'+(rec.sel||[]).join('、')+'</span></div>';
+  }
+  $('#qcard').innerHTML=h;
+  document.querySelectorAll('.opt').forEach(el=>{el.onclick=()=>selectOp(el.dataset.op,q,rec);});
+  renderControls(rec);updateStat();
+}
+function selectOp(op,q,rec){
+  if(rec)return;
+  if(q.type==='multi')state.pending=state.pending.includes(op)?state.pending.filter(x=>x!==op):state.pending.concat(op);
+  else state.pending=[op];
+  render();
+}
+function submitAns(){
+  const q=state.queue[state.idx];
+  const sel=[...state.pending].sort();
+  if(!sel.length){alert('请先选择答案');return;}
+  let correct;
+  if(q.type==='multi')correct=sel.join(',')===[...q.answer].sort().join(',');
+  else correct=sel.length===1&&sel[0]===q.answer[0];
+  state.answers[q.id]={sel:[...sel],correct};
+  if(correct)wrongSet.delete(q.id);else wrongSet.add(q.id);
+  try{localStorage.setItem(SUBJECTS[state.subject].ls,JSON.stringify([...wrongSet]));}catch(e){}
+  updateCounts();state.pending=[];render();
+}
+function renderControls(rec){
+  const last=state.idx===state.queue.length-1;
+  let h='<button class="btn" onclick="prevQ()" '+(state.idx===0?'disabled':'')+'>← 上一题</button>';
+  if(rec)h+=last?'<button class="btn primary" onclick="showScore()">查看成绩 🏁</button>':'<button class="btn primary" onclick="nextQ()">下一题 →</button>';
+  else h+='<button class="btn primary" onclick="submitAns()">确认答案</button>';
+  h+='<button class="btn" onclick="toggleCard()">答题卡</button>';
+  h+='<button class="btn" onclick="showScore()">成绩单</button>';
+  $('#controls').innerHTML=h;
+}
+function nextQ(){if(state.idx<state.queue.length-1){state.idx++;state.pending=[];render();}}
+function prevQ(){if(state.idx>0){state.idx--;state.pending=[];render();}}
+function jump(i){state.idx=i;state.pending=[];render();toggleCard();}
+function updateStat(){
+  const ans=Object.values(state.answers);
+  $('#statDone').textContent=ans.length+'/'+state.queue.length;
+  $('#statOk').textContent=ans.filter(a=>a.correct).length;
+  $('#statTime').textContent=fmt(state.seconds);
+}
+function toggleCard(){
+  $('#drawer').classList.toggle('open');$('#overlay').classList.toggle('show');
+  if($('#drawer').classList.contains('open'))renderCard();
+}
+function renderCard(){
+  $('#cardGrid').innerHTML=state.queue.map((q,i)=>{
+    const rec=state.answers[q.id];let cls='cbtn';
+    if(rec)cls+=rec.correct?' ok':' bad';else if(i===state.idx)cls+=' cur';
+    return '<div class="'+cls+'" onclick="jump('+i+')">'+(i+1)+'</div>';
+  }).join('');
+}
+function showScore(){
+  state.running=false;
+  const ans=Object.values(state.answers);
+  const done=ans.length,ok=ans.filter(a=>a.correct).length,bad=done-ok;
+  const rate=done?Math.round(ok/done*100):0;
+  const wrongQs=state.queue.filter(q=>state.answers[q.id]&&!state.answers[q.id].correct);
+  let h='<div class="score-grid">'+
+    '<div class="sc"><div class="v">'+rate+'分</div><div class="l">正确率（'+ok+'/'+done+'）</div></div>'+
+    '<div class="sc"><div class="v">'+fmt(state.seconds)+'</div><div class="l">做题用时</div></div>'+
+    '<div class="sc"><div class="v" style="color:#16a34a">'+ok+'</div><div class="l">答对题数</div></div>'+
+    '<div class="sc"><div class="v" style="color:#dc2626">'+bad+'</div><div class="l">答错题数</div></div></div>';
+  h+='<div class="wrong-list"><h4>本次错题（点击跳转重做）</h4>';
+  if(wrongQs.length){
+    wrongQs.forEach(q=>{const i=state.queue.findIndex(x=>x.id===q.id);
+      h+='<div class="wi" onclick="closeScore();jump('+i+')"><span class="qn">'+(i+1)+'</span><span>'+esc(q.q.slice(0,32))+'…</span></div>';});
+  }else h+='<div class="empty">'+(done?'🎉 全部答对，太棒了！':'还没有作答')+'</div>';
+  h+='</div>';
+  $('#scoreBody').innerHTML=h;$('#scoreModal').classList.add('show');$('#overlay').classList.add('show');
+}
+function closeScore(){
+  $('#scoreModal').classList.remove('show');
+  if(!$('#drawer').classList.contains('open'))$('#overlay').classList.remove('show');
+  if(state.started&&state.idx<state.queue.length)state.running=true;
+}
+setSubject('xg');
 </script>
 </body>
 </html>
